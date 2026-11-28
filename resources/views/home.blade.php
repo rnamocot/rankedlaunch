@@ -127,6 +127,8 @@
         </div>
 
         <aside class="space-y-6 lg:sticky lg:top-20 lg:self-start" aria-label="More on RankedLaunch">
+            <x-featured-spot :products="$featuredSpot" />
+
             {{-- Top this week --}}
             <section class="card overflow-hidden">
                 <div class="flex items-center justify-between px-4 pt-4 pb-2">

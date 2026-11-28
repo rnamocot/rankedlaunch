@@ -60,6 +60,20 @@ class LiveRankingTest extends TestCase
             ->assertSee('Browse all 2');
     }
 
+    public function test_featured_spot_rotates_featured_apps_or_offers_the_open_spot(): void
+    {
+        $this->get('/')->assertOk()->assertSee('data-featured-spot', false)->assertSee('Your app here');
+
+        $this->launch('Sponsored One', 1)->update(['featured_until' => now()->addDays(3), 'launch_date' => today()->subDay()]);
+        $this->launch('Sponsored Two', 1)->update(['featured_until' => now()->addDays(3), 'launch_date' => today()->subDays(2)]);
+        $this->launch('Expired', 1)->update(['featured_until' => now()->subDay()]);
+
+        $this->get('/')->assertOk()
+            ->assertDontSee('Your app here')
+            ->assertSee('Show Sponsored One')->assertSee('Show Sponsored Two')
+            ->assertDontSee('Show Expired');
+    }
+
     public function test_banner_is_an_honestly_labelled_demo_before_any_launch_exists(): void
     {
         $this->get('/')->assertOk()

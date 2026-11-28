@@ -902,6 +902,34 @@ document.querySelectorAll('[data-popover]').forEach((root) => {
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
 });
 
+// Featured spot: rotate featured apps (arrows, dots, auto every 6s; pauses on hover/focus and for reduced motion).
+document.querySelectorAll('[data-featured-spot]').forEach((spot) => {
+    const slides = [...spot.querySelectorAll('[data-slide]')];
+    const dots = [...spot.querySelectorAll('[data-dot]')];
+    if (slides.length < 2) return;
+    let index = 0;
+    let paused = false;
+
+    const show = (next) => {
+        index = (next + slides.length) % slides.length;
+        slides.forEach((slide, i) => (slide.hidden = i !== index));
+        dots.forEach((dot, i) => dot.setAttribute('aria-current', i === index ? 'true' : 'false'));
+    };
+
+    spot.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1));
+    spot.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+
+    spot.addEventListener('mouseenter', () => (paused = true));
+    spot.addEventListener('mouseleave', () => (paused = false));
+    spot.addEventListener('focusin', () => (paused = true));
+    spot.addEventListener('focusout', () => (paused = false));
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setInterval(() => { if (!paused && !document.hidden) show(index + 1); }, 6000);
+    }
+});
+
 // Homepage feed: "Show all" inside a day, and "Show earlier launches" loads older days.
 document.addEventListener('click', (event) => {
     const button = event.target.closest('[data-show-all]');

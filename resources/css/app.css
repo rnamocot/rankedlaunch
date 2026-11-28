@@ -69,6 +69,7 @@
     --color-fill-strong: var(--fill-strong);
     --color-on-ink: var(--on-ink);
     --color-danger: var(--danger);
+    --color-accent: var(--accent);
 }
 
 @layer base {
@@ -1058,3 +1059,30 @@
         visibility: hidden;
     }
 }
+
+/* Featured spot: an orange ribbon tab over the card's top-left edge, with a folded corner. */
+.featured-ribbon {
+    position: absolute;
+    top: 0.625rem;
+    left: -0.375rem;
+    padding: 0.2rem 0.6rem 0.2rem 0.55rem;
+    border-radius: 0.3rem 0.3rem 0.3rem 0;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+.featured-ribbon::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.3rem;
+    border-top: 0.3rem solid color-mix(in srgb, var(--accent) 55%, #000);
+    border-left: 0.375rem solid transparent;
+}
+[data-featured-spot] [data-slide] { animation: featured-in 0.45s ease both; }
+@keyframes featured-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { [data-featured-spot] [data-slide] { animation: none; } }

@@ -34,6 +34,8 @@ class HomeController extends Controller
         // Fair rotation, launch-day Pro apps first (see Product::featuredRotation).
         $featured = Product::featuredRotation();
         $featuredTotal = Product::featuredPoolSize();
+        // Sidebar "Featured" card cycles through every featured app, in the same fair order.
+        $featuredSpot = Product::featuredRotation(max(1, min($featuredTotal, 10)));
 
         $week = Product::launchedBetween(today()->startOfWeek(), today())->with($with)->ranked()->limit(5)->get();
 
@@ -82,7 +84,7 @@ class HomeController extends Controller
         $allApps = Product::live()->with($with)->withCount('comments')->latest('launch_date')->latest('id')->limit(20)->get();
         $allAppsTotal = Product::live()->count();
 
-        return view('home', compact('today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal'));
+        return view('home', compact('today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal'));
     }
 
     /** One earlier launch day for the homepage feed's "Show more" button. */
