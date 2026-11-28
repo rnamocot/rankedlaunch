@@ -37,6 +37,13 @@ class HomeController extends Controller
 
         $week = Product::launchedBetween(today()->startOfWeek(), today())->with($with)->ranked()->limit(5)->get();
 
+        // Hero panel second tab: this week's top, or the latest real launches early in a quiet week.
+        $weekLabel = 'This week';
+        if ($week->isEmpty()) {
+            $week = Product::launched()->whereDate('launch_date', '<=', today())->with($with)->latest('launch_date')->ranked()->limit(5)->get();
+            $weekLabel = 'Recent';
+        }
+
         $categories = Category::withCount(['products' => fn ($q) => $q->live()])
             ->get()
             ->where('products_count', '>', 0)
@@ -70,7 +77,12 @@ class HomeController extends Controller
             'makers' => User::whereHas('products', fn ($q) => $q->whereNull('source'))->count(),
         ];
 
-        return view('home', compact('today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals'));
+        // "All apps": every live product (launches and directory listings), newest first,
+        // so the homepage never looks empty on a day without launches.
+        $allApps = Product::live()->with($with)->withCount('comments')->latest('launch_date')->latest('id')->limit(20)->get();
+        $allAppsTotal = Product::live()->count();
+
+        return view('home', compact('today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal'));
     }
 
     /** One earlier launch day for the homepage feed's "Show more" button. */

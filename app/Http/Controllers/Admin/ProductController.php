@@ -7,6 +7,7 @@ use App\Mail\LaunchEmail;
 use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\MakerMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -134,6 +135,35 @@ class ProductController extends Controller
         $type = $request->validate(['type' => ['required', Rule::in(LaunchEmail::TYPES)]])['type'];
 
         return back()->with('status', $mailer->send($product->load('user'), $type) ? "“{$type}” email sent." : 'Email could not be sent. Check System for mail settings.');
+    }
+
+    /**
+     * Hand a product (usually a claimed directory listing) to another user, found by email or username.
+     * A listing stops being a listing: the new owner manages it like any launch from their hub.
+     */
+    public function transfer(Request $request, Product $product)
+    {
+        $data = $request->validate(['owner' => ['required', 'string', 'max:255']], ['owner.required' => 'Enter the maker’s email or username.']);
+        $owner = trim(ltrim($data['owner'], '@'));
+
+        $user = User::where('email', $owner)->orWhere('username', $owner)->first();
+        if (! $user) {
+            return back()->withErrors(['owner' => "No account found for “{$owner}”. Ask the maker to sign up first."], 'transfer')->withInput();
+        }
+        if ($user->id === $product->user_id) {
+            return back()->withErrors(['owner' => "{$user->name} already owns {$product->name}."], 'transfer')->withInput();
+        }
+
+        $previous = $product->user?->name ?? 'deleted user';
+        $wasListing = $product->isListing();
+        $product->forceFill([
+            'user_id' => $user->id,
+            ...($wasListing ? ['source' => null, 'source_id' => null, 'source_url' => null, 'source_author' => null] : []),
+        ])->save();
+
+        ActivityLog::record('moderation', "Transferred {$product->name} from {$previous} to {$user->name}".($wasListing ? ' (claimed listing)' : ''), $product, $request->user());
+
+        return back()->with('status', "{$product->name} now belongs to {$user->name}.");
     }
 
     public function destroy(Request $request, Product $product)

@@ -9,7 +9,10 @@ use App\Models\Product;
 use App\Models\User;
 use App\Models\Vote;
 use App\Services\Intelligence;
+use App\Services\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -70,7 +73,7 @@ class AdminTest extends TestCase
         $this->get('/pricing')->assertSee('$15')->assertSee('$35')->assertSee('Early bird');
         $this->assertDatabaseHas('activity_logs', ['type' => 'settings']);
 
-        app(\App\Services\Settings::class)->apply();
+        app(Settings::class)->apply();
         $this->assertSame(21, config('rankedlaunch.free_slots_per_day'));
         $this->assertFalse(config('rankedlaunch.review_listings'));
     }
@@ -160,14 +163,41 @@ class AdminTest extends TestCase
 
     public function test_stale_saved_settings_never_break_pages(): void
     {
-        \Illuminate\Support\Facades\DB::table('settings')->insert([
+        DB::table('settings')->insert([
             ['key' => 'plans.featured.price', 'value' => '3900'],
             ['key' => 'free_wait_days', 'value' => '3'],
         ]);
-        \Illuminate\Support\Facades\Cache::forget('rankedlaunch.settings');
-        app(\App\Services\Settings::class)->apply();
+        Cache::forget('rankedlaunch.settings');
+        app(Settings::class)->apply();
 
         $this->assertNull(config('rankedlaunch.plans.featured'));
         $this->get('/pricing')->assertOk();
+    }
+
+    public function test_admin_transfers_a_claimed_listing_to_its_maker(): void
+    {
+        $listing = $this->product(['user_id' => User::listingsAccount()->id, 'source' => 'hn', 'source_id' => '42', 'source_url' => 'https://news.ycombinator.com/item?id=42']);
+        $maker = User::factory()->create(['username' => 'realmaker']);
+
+        $this->actingAs($this->admin)->post("/admin/products/{$listing->slug}/transfer", ['owner' => 'nobody@example.test'])
+            ->assertSessionHasErrors('owner', errorBag: 'transfer');
+        $this->assertTrue($listing->fresh()->isListing());
+
+        $this->actingAs($this->admin)->post("/admin/products/{$listing->slug}/transfer", ['owner' => '@realmaker'])->assertSessionHas('status');
+
+        $listing->refresh();
+        $this->assertSame($maker->id, $listing->user_id);
+        $this->assertFalse($listing->isListing());
+        $this->assertNull($listing->source_url);
+        $this->assertTrue(ActivityLog::where('message', 'like', '%claimed listing%')->exists());
+    }
+
+    public function test_non_admins_cannot_transfer_products(): void
+    {
+        $product = $this->product();
+        $stranger = User::factory()->create();
+
+        $this->actingAs($stranger)->post("/admin/products/{$product->slug}/transfer", ['owner' => $stranger->email])->assertNotFound();
+        $this->assertNotSame($stranger->id, $product->fresh()->user_id);
     }
 }

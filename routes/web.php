@@ -148,6 +148,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/products/{product}/feature', [App\Http\Controllers\Admin\ProductController::class, 'feature'])->name('feature');
     Route::post('/products/{product}/recount', [App\Http\Controllers\Admin\ProductController::class, 'recount'])->name('products.recount');
     Route::post('/products/{product}/email', [App\Http\Controllers\Admin\ProductController::class, 'email'])->name('products.email');
+    Route::post('/products/{product}/transfer', [App\Http\Controllers\Admin\ProductController::class, 'transfer'])->name('products.transfer');
 
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');

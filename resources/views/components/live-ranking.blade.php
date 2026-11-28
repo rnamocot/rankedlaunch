@@ -1,4 +1,4 @@
-@props(['products', 'week' => null, 'pulse' => ['categories' => [], 'latest' => []]])
+@props(['products', 'week' => null, 'weekLabel' => 'This week', 'tab' => 'today', 'pulse' => ['categories' => [], 'latest' => []]])
 {{--
     Hero dashboard panel: today's real top 5 (live, refreshed from /live/today.json every 20s)
     and this week's top 5, as tabs. Rows slide to their new rank, vote counts pop "+1",
@@ -31,13 +31,19 @@
                     <span class="text-sm font-semibold">Top launches</span>
                 </div>
                 <div class="segmented !p-0.5" role="tablist" aria-label="Period">
-                    <button type="button" role="tab" data-tab="today" aria-selected="true" class="rounded-md px-3 py-1 text-xs font-semibold aria-selected:bg-surface aria-selected:shadow-sm aria-[selected=false]:text-ink-2">Today</button>
-                    <button type="button" role="tab" data-tab="week" aria-selected="false" class="rounded-md px-3 py-1 text-xs font-semibold aria-selected:bg-surface aria-selected:shadow-sm aria-[selected=false]:text-ink-2">This week</button>
+                    <button type="button" role="tab" data-tab="today" aria-selected="{{ $tab === 'today' ? 'true' : 'false' }}" class="rounded-md px-3 py-1 text-xs font-semibold aria-selected:bg-surface aria-selected:shadow-sm aria-[selected=false]:text-ink-2">Today</button>
+                    <button type="button" role="tab" data-tab="week" aria-selected="{{ $tab === 'week' ? 'true' : 'false' }}" class="rounded-md px-3 py-1 text-xs font-semibold aria-selected:bg-surface aria-selected:shadow-sm aria-[selected=false]:text-ink-2">{{ $weekLabel }}</button>
                 </div>
             </div>
 
             {{-- Today (live) --}}
-            <div data-panel="today">
+            <div data-panel="today" @if ($tab !== 'today') hidden @endif>
+                @if ($products->isEmpty())
+                    <div class="px-4 py-10 text-center text-sm text-ink-2">
+                        No launches yet today.
+                        <a href="{{ route('launch') }}" class="font-semibold text-ink hover:underline">Be the first</a>
+                    </div>
+                @endif
                 <div class="relative overflow-hidden" style="height: {{ $products->count() * $rowRem }}rem" data-rows>
                     @foreach ($products as $i => $product)
                         <a href="{{ route('product', $product) }}" data-row="{{ $product->id }}" data-votes="{{ $product->votes_count }}"
@@ -66,7 +72,7 @@
             </div>
 
             {{-- This week --}}
-            <ol data-panel="week" hidden>
+            <ol data-panel="week" @if ($tab !== 'week') hidden @endif>
                 @forelse ($week as $i => $product)
                     <li class="list-row" style="--inset: 4.25rem">
                         <a href="{{ route('product', $product) }}" class="relative flex items-center gap-3 px-4 hover:bg-surface-2" style="height: {{ $rowRem }}rem">

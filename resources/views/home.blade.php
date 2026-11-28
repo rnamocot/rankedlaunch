@@ -53,9 +53,9 @@
             </div>
 
             <div data-reveal>
-                {{-- Real rankings once there's enough to rank; otherwise an honest "how it works" demo --}}
-                @if ($today->count() >= 3)
-                    <x-live-ranking :products="$today->take(5)" :week="$week" :pulse="$pulse" />
+                {{-- Real rankings (today, or this week while today is empty); the demo only before any launch exists --}}
+                @if ($today->isNotEmpty() || $week->isNotEmpty())
+                    <x-live-ranking :products="$today->take(5)" :week="$week" :week-label="$weekLabel" :tab="$today->isNotEmpty() ? 'today' : 'week'" :pulse="$pulse" />
                 @else
                     <x-rank-demo />
                 @endif
@@ -92,15 +92,22 @@
                             </ol>
                             <p data-board-empty hidden class="px-6 py-10 text-center text-sm text-ink-2">No launches in this category today.</p>
                         @else
-                            <div class="px-6 py-16 text-center">
-                                <p class="font-semibold">New launches go live at <x-local-time :at="today('UTC')->addDay()" /></p>
-                                <p class="mt-1 text-sm text-ink-2">Want to be first in line tomorrow?</p>
-                                <a href="{{ route('submit') }}" class="btn btn-primary btn-sm mt-5">Book a launch date</a>
+                            <div class="flex flex-col items-center justify-between gap-3 px-5 py-5 text-center sm:flex-row sm:text-left">
+                                <div>
+                                    <p class="text-sm font-semibold">No launches today yet. New ones go live at <x-local-time :at="today('UTC')->addDay()" /></p>
+                                    <p class="mt-0.5 text-xs text-ink-2">Meanwhile, browse every app below.</p>
+                                </div>
+                                <a href="{{ route('submit') }}" class="btn btn-primary btn-sm shrink-0">Book a launch date</a>
                             </div>
                         @endif
                     </div>
                 </div>
             </div>
+
+            {{-- On a quiet day, all apps come straight after the board; otherwise after the earlier days. --}}
+            @if ($today->isEmpty())
+                @include('partials.all-apps')
+            @endif
 
             @if ($yesterday->isNotEmpty())
                 @include('partials.feed-day', ['day' => today()->subDay(), 'products' => $yesterday])
@@ -113,6 +120,10 @@
                     </button>
                 @endif
             </div>
+
+            @if ($today->isNotEmpty())
+                @include('partials.all-apps')
+            @endif
         </div>
 
         <aside class="space-y-6 lg:sticky lg:top-20 lg:self-start" aria-label="More on RankedLaunch">

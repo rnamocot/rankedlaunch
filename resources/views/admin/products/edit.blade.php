@@ -118,6 +118,20 @@
                         <p class="text-ink-2">{{ $product->user->email }}</p>
                     </a>
                 @endif
+                <form method="POST" action="{{ route('admin.products.transfer', $product) }}" class="card mt-3 space-y-3 p-4">
+                    @csrf
+                    <label for="owner" class="field-label">{{ $product->isListing() ? 'Transfer claimed listing' : 'Transfer to another maker' }}</label>
+                    <input id="owner" name="owner" value="{{ old('owner') }}" placeholder="Email or username" class="input !h-8 !text-xs" required>
+                    @error('owner', 'transfer')<p class="text-xs text-danger">{{ $message }}</p>@enderror
+                    <p class="text-xs text-ink-2">
+                        @if ($product->isListing())
+                            Verify the claim first (e.g. an email from the site’s domain). The maker gets full control and it stops being a {{ $product->sourceLabel() }} listing.
+                        @else
+                            The new owner gets full control of this launch.
+                        @endif
+                    </p>
+                    <button class="btn btn-secondary btn-sm w-full">Transfer ownership</button>
+                </form>
             </section>
 
             @if ($product->payments->isNotEmpty())

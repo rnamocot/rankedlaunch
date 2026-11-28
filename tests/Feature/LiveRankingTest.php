@@ -37,10 +37,31 @@ class LiveRankingTest extends TestCase
             ->assertSeeInOrder(['Beta', 'Alpha', 'Gamma']);
     }
 
-    public function test_banner_is_an_honestly_labelled_demo_when_board_is_thin(): void
+    public function test_banner_opens_on_recent_real_launches_when_today_is_empty(): void
     {
-        $this->launch('Alpha', 5);
+        $this->launch('Alpha', 5)->update(['launch_date' => today()->subDays(8)]);
 
+        $this->get('/')->assertOk()
+            ->assertSee('data-rank-live', false)
+            ->assertSee('No launches yet today')
+            ->assertSee('Recent')->assertSee('Alpha')
+            ->assertDontSee('How ranking works');
+    }
+
+    public function test_homepage_lists_all_apps_including_listings_when_nothing_launched_today(): void
+    {
+        $this->launch('OldLaunch', 3)->update(['launch_date' => today()->subDays(20)]);
+        $this->launch('ShowHnThing', 0)->update(['source' => 'hn', 'source_id' => '7', 'launch_date' => today()->subDays(2)]);
+        $this->launch('NextWeek', 0)->update(['launch_date' => today()->addWeek()]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('No launches today yet')
+            ->assertSeeInOrder(['All apps', 'ShowHnThing', 'OldLaunch'])
+            ->assertSee('Browse all 2');
+    }
+
+    public function test_banner_is_an_honestly_labelled_demo_before_any_launch_exists(): void
+    {
         $this->get('/')->assertOk()
             ->assertSee('How ranking works')
             ->assertDontSee('data-rank-live', false);
