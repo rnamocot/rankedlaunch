@@ -3,6 +3,7 @@
     'description' => config('rankedlaunch.tagline').' A daily ranked launch board for indie makers and startups.',
     'image' => null,
     'noindex' => false,
+    'ogType' => 'website',
 ])
 @php
     // Keep titles under ~60 characters so Google doesn't cut them off.
@@ -48,7 +49,7 @@
     <link rel="manifest" href="/site.webmanifest">
     @if ($noindex)<meta name="robots" content="noindex">@endif
 
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{{ $ogType }}">
     <meta property="og:site_name" content="RankedLaunch">
     <meta property="og:title" content="{{ $fullTitle }}">
     <meta property="og:description" content="{{ $description }}">
@@ -209,6 +210,7 @@
                 <ul class="mt-3 space-y-2 text-sm text-ink-2">
                     <li><a class="hover:text-ink" href="{{ route('launch') }}">Why launch here</a></li>
                     <li><a class="hover:text-ink" href="{{ route('how-it-works') }}">How launches work</a></li>
+                    <li><a class="hover:text-ink" href="{{ route('blog.index') }}">Blog &amp; guides</a></li>
                     <li><a class="hover:text-ink" href="{{ route('submit') }}">Submit a product</a></li>
                     <li><a class="hover:text-ink" href="{{ route('pricing') }}">Pricing</a></li>
                     <li><a class="hover:text-ink" href="{{ route('dashboard') }}">Dashboard</a></li>

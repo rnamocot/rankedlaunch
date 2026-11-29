@@ -19,6 +19,7 @@
 - [Rankings: all time]({{ route('rankings', 'all-time') }})
 - [Launch your product]({{ route('launch') }}): what makers get and how it works
 - [Pricing]({{ route('pricing') }})
+- [Blog and guides]({{ route('blog.index') }}): guides for makers on launch platforms, launch day, first users, backlinks and marketing
 - [Discover tools]({{ route('discover') }}): search and filter every listed product by category and pricing. Each product also has an alternatives page at /apps/{slug}/alternatives
 
 ## Categories

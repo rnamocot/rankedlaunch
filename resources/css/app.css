@@ -507,6 +507,56 @@
         color: var(--ink-3);
     }
 
+    /* Long-form blog articles */
+    .prose-blog {
+        font-size: 1.0625rem;
+        line-height: 1.75;
+        color: var(--ink-2);
+    }
+
+    .prose-blog > * + * { margin-top: 1.15em; }
+    .prose-blog h2 {
+        margin-top: 2.4em;
+        scroll-margin-top: 5rem;
+        font-size: 1.5rem;
+        line-height: 1.2;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--ink);
+    }
+    .prose-blog h3 {
+        margin-top: 1.8em;
+        font-size: 1.125rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--ink);
+    }
+    .prose-blog h3 + p { margin-top: 0.4em; }
+    .prose-blog strong { font-weight: 600; color: var(--ink); }
+    .prose-blog a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--ink-3); }
+    .prose-blog a:hover { text-decoration-color: var(--ink); }
+    .prose-blog ul, .prose-blog ol { padding-left: 1.25rem; }
+    .prose-blog ul { list-style: disc; }
+    .prose-blog ol { list-style: decimal; }
+    .prose-blog li + li { margin-top: 0.45em; }
+    .prose-blog li::marker { color: var(--ink-3); }
+    .prose-blog blockquote {
+        border-left: 3px solid var(--accent);
+        padding-left: 1.1rem;
+        color: var(--ink);
+        font-weight: 500;
+    }
+    .prose-blog .callout {
+        border-radius: 1rem;
+        background: var(--fill);
+        padding: 1.1rem 1.25rem;
+        font-size: 0.975rem;
+    }
+    .prose-blog code { font-size: 0.875em; background: var(--fill); padding: 0.1em 0.35em; border-radius: 0.35rem; color: var(--ink); }
+    .prose-blog table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+    .prose-blog th { text-align: left; font-weight: 600; color: var(--ink); }
+    .prose-blog th, .prose-blog td { padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+
     .prose-app p {
         margin-bottom: 1em;
         line-height: 1.65;
