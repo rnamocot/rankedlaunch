@@ -19,6 +19,7 @@
         ['Rankings', route('rankings'), request()->routeIs('rankings')],
         ['Makers', route('leaderboard'), request()->routeIs('leaderboard')],
         ['Launch', route('launch'), request()->routeIs('launch')],
+        ['Blog', route('blog.index'), request()->routeIs('blog.*')],
     ];
     if ($paymentsAvailable) {
         $nav[] = ['Pricing', route('pricing'), request()->routeIs('pricing')];

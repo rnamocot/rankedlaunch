@@ -37,7 +37,7 @@
             </article>
         </a>
 
-        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($posts->skip(1) as $post)
                 <a href="{{ $post['url'] }}" class="tray card-hover group block" data-reveal>
                     <article class="card h-full overflow-hidden">
