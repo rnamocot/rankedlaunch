@@ -831,6 +831,15 @@ document.querySelectorAll('canvas[data-particles]').forEach((canvas) => {
     });
 });
 
+// iOS segmented control (homepage Top Charts): show the panel that matches the selected segment.
+document.querySelectorAll('[data-segments]').forEach((group) => {
+    const tabs = group.querySelectorAll('[data-seg]');
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        group.querySelectorAll('[data-seg-panel]').forEach((panel) => (panel.hidden = panel.dataset.segPanel !== tab.dataset.seg));
+    }));
+});
+
 // Homepage board: category filter chips for today's launches.
 document.querySelectorAll('[data-board]').forEach((board) => {
     const chips = board.querySelectorAll('[data-filter]');

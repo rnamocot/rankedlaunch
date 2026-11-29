@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
@@ -72,6 +73,23 @@ class LiveRankingTest extends TestCase
             ->assertDontSee('Your app here')
             ->assertSee('Show Sponsored One')->assertSee('Show Sponsored Two')
             ->assertDontSee('Show Expired');
+    }
+
+    public function test_top_charts_split_launches_into_this_week_and_this_month(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-18 12:00')); // a Wednesday
+        $this->launch('WeekApp', 3)->update(['launch_date' => today()->subDay()]);
+        $this->launch('MonthApp', 7)->update(['launch_date' => Carbon::parse('2026-11-03')]);
+        $this->launch('OldApp', 50)->update(['launch_date' => Carbon::parse('2026-10-20')]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $week = str($html)->after('data-seg-panel="week"')->before('data-seg-panel="month"');
+        $month = str($html)->after('data-seg-panel="month"')->before('Full monthly rankings');
+
+        $this->assertStringContainsString('WeekApp', $week);
+        $this->assertStringNotContainsString('MonthApp', $week);
+        $this->assertTrue(str($month)->contains('MonthApp') && str($month)->contains('WeekApp'));
+        $this->assertStringNotContainsString('OldApp', $month);
     }
 
     public function test_banner_is_an_honestly_labelled_demo_before_any_launch_exists(): void

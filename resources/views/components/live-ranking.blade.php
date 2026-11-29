@@ -1,4 +1,4 @@
-@props(['products', 'week' => null, 'weekLabel' => 'This week', 'tab' => 'today', 'pulse' => ['categories' => [], 'latest' => []]])
+@props(['products', 'week' => null, 'weekLabel' => 'This week', 'tab' => 'today', 'pulse' => ['categories' => [], 'latest' => []], 'chrome' => true])
 {{--
     Hero dashboard panel: today's real top 5 (live, refreshed from /live/today.json every 20s)
     and this week's top 5, as tabs. Rows slide to their new rank, vote counts pop "+1",
@@ -15,6 +15,7 @@
      data-rank-live data-src="{{ route('live.today') }}" data-row-rem="{{ $rowRem }}">
     <div class="tray shadow-[0_24px_60px_-30px_rgba(0,0,0,0.25)]">
         {{-- Window bar --}}
+        @if ($chrome)
         <div class="flex items-center gap-3 px-3 pt-1.5 pb-2.5">
             <span class="flex gap-1.5" aria-hidden="true">
                 <span class="size-2.5 rounded-full bg-ink/15"></span><span class="size-2.5 rounded-full bg-ink/15"></span><span class="size-2.5 rounded-full bg-ink/15"></span>
@@ -22,6 +23,7 @@
             <span class="flex-1 truncate text-center text-[0.6875rem] font-medium text-ink-2">rankedlaunch.com/rankings</span>
             <span class="w-10"></span>
         </div>
+        @endif
 
         <div class="card overflow-hidden">
             {{-- Panel header: title + tabs --}}

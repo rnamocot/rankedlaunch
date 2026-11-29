@@ -46,6 +46,10 @@ class HomeController extends Controller
             $weekLabel = 'Recent';
         }
 
+        // "Top Charts" segmented control: this week and this month, by votes.
+        $weekChart = Product::launchedBetween(today()->startOfWeek(), today())->with($with)->withCount('comments')->ranked()->limit(10)->get();
+        $monthChart = Product::launchedBetween(today()->startOfMonth(), today())->with($with)->withCount('comments')->ranked()->limit(10)->get();
+
         $categories = Category::withCount(['products' => fn ($q) => $q->live()])
             ->get()
             ->where('products_count', '>', 0)
@@ -84,7 +88,7 @@ class HomeController extends Controller
         $allApps = Product::live()->with($with)->withCount('comments')->latest('launch_date')->latest('id')->limit(20)->get();
         $allAppsTotal = Product::live()->count();
 
-        return view('home', compact('today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal'));
+        return view('home', compact('today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart'));
     }
 
     /** One earlier launch day for the homepage feed's "Show more" button. */

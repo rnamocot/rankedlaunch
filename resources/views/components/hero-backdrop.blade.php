@@ -1,4 +1,4 @@
-@props(['spotlight' => null, 'logos' => []])
+@props(['spotlight' => null, 'logos' => [], 'fade' => true])
 {{--
     Homepage hero background: a drifting particle network. Dots link with thin lines
     when close (a few are orange accents); real app logos float through it as larger
@@ -20,6 +20,8 @@
 @endphp
 <div aria-hidden="true" class="hero-backdrop pointer-events-none absolute inset-0 -z-10 overflow-hidden">
     <canvas data-particles data-nodes='@json($nodes)' class="hero-particles absolute inset-0 h-full w-full"></canvas>
-    {{-- Fade into the page below --}}
-    <div class="absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent to-bg"></div>
+    @if ($fade)
+        {{-- Fade into the page below --}}
+        <div class="absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent to-bg"></div>
+    @endif
 </div>
