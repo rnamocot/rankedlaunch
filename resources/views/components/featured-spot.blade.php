@@ -3,16 +3,19 @@
     Sponsor-style "Featured" card: an orange ribbon, one featured app at a time (logo, name,
     tagline, Visit), dots and arrows to rotate through them. Auto-advances every 6s unless
     hovered, focused or reduced motion is on (see [data-featured-spot] in app.js).
+    Highlight: a slow orange light tracing the border, a drifting warm glow behind the content,
+    a halo on the logo and a thin progress line for the auto-advance (.featured-spot in app.css).
     With no featured apps it's an honest "this spot is open" card, never a fake app.
 --}}
 @php($getFeatured = 'mailto:'.config('rankedlaunch.contact_email').'?subject='.rawurlencode('Feature my app on RankedLaunch'))
-<section {{ $attributes->merge(['class' => 'card relative overflow-visible px-4 pt-9 pb-3']) }} data-featured-spot aria-roledescription="carousel" aria-label="Featured apps">
+<section {{ $attributes->merge(['class' => 'card featured-spot relative overflow-visible px-4 pt-9 pb-3']) }} data-featured-spot aria-roledescription="carousel" aria-label="Featured apps">
+    <span class="featured-glow" aria-hidden="true"><span></span></span>
     <span class="featured-ribbon">Featured</span>
 
     @forelse ($products as $i => $product)
         <div data-slide @if ($i > 0) hidden @endif aria-roledescription="slide" aria-label="{{ $i + 1 }} of {{ $products->count() }}">
             <a href="{{ route('product', $product) }}" class="group flex items-start gap-3">
-                <span class="app-icon size-12 shrink-0"><img src="{{ $product->logoUrl() }}" alt="" loading="lazy" width="48" height="48"></span>
+                <span class="app-icon featured-logo size-12 shrink-0"><img src="{{ $product->logoUrl() }}" alt="" loading="lazy" width="48" height="48"></span>
                 <span class="min-w-0">
                     <span class="block truncate text-[0.9375rem] font-semibold tracking-[-0.015em] group-hover:underline group-hover:decoration-ink-3 group-hover:underline-offset-4">{{ $product->name }}</span>
                     <span class="mt-0.5 line-clamp-2 text-xs leading-snug text-ink-2">{{ $product->tagline }}</span>
@@ -35,6 +38,7 @@
     @endforelse
 
     @if ($products->count() > 1)
+        <span class="featured-progress" aria-hidden="true"><span data-progress></span></span>
         <div class="mt-3 flex items-center justify-center gap-2 text-ink-3">
             <button type="button" data-prev class="grid size-6 place-items-center rounded-full hover:bg-fill hover:text-ink" aria-label="Previous featured app"><x-icon name="chevron-left" :size="14" :stroke="2.25" /></button>
             <span class="flex items-center gap-1.5">

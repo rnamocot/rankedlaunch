@@ -38,24 +38,34 @@
         ]" />
     </x-slot:head>
 
-    <article class="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
+    <div class="blog-progress" aria-hidden="true"><span data-reading-progress></span></div>
+
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-4 pt-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_15rem]">
+    <article class="min-w-0 max-w-3xl" data-article>
         <nav class="text-sm text-ink-2" aria-label="Breadcrumb">
             <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-1 hover:text-ink"><x-icon name="chevron-left" :size="15" :stroke="2" /> All guides</a>
         </nav>
 
         <header class="intro mt-6">
-            <h1 class="large-title">{{ $post['title'] }}</h1>
+            <a href="{{ route('blog.index', ['topic' => $post['topic']]) }}#topics" class="blog-topic">{{ $post['topic'] }}</a>
+            <h1 class="large-title mt-3">{{ $post['title'] }}</h1>
             <p class="mt-4 text-[1.125rem] leading-relaxed text-ink-2">{{ $post['excerpt'] }}</p>
-            <p class="meta mt-5"><span>By the RankedLaunch team</span><span><time datetime="{{ $post['published']->toDateString() }}">{{ $post['published']->format('F j, Y') }}</time></span><span>{{ $readingMinutes }} min read</span></p>
+            <div class="mt-6 flex items-center gap-3">
+                <span class="grid size-10 place-items-center rounded-full bg-ink text-on-ink"><x-logo :size="20" :wordmark="false" /></span>
+                <span class="text-sm">
+                    <span class="block font-semibold">The RankedLaunch team</span>
+                    <span class="meta flex"><span><time datetime="{{ $post['published']->toDateString() }}">{{ $post['published']->format('F j, Y') }}</time></span><span>{{ $readingMinutes }} min read</span></span>
+                </span>
+            </div>
         </header>
 
-        <figure class="tray mt-8">
+        <figure class="mt-8">
             <img src="{{ $post['image'] }}" alt="{{ $post['image_alt'] }}" width="1600" height="900" class="card aspect-[16/9] w-full object-cover" fetchpriority="high">
+            <figcaption class="mt-2 text-right text-xs text-ink-3">Photo: <a href="https://unsplash.com/" rel="noopener" target="_blank" class="hover:text-ink-2">Unsplash</a></figcaption>
         </figure>
-        <p class="mt-2 text-right text-xs text-ink-3">Photo: <a href="https://unsplash.com/" rel="noopener" target="_blank" class="hover:text-ink-2">Unsplash</a></p>
 
         @if (count($toc) > 2)
-            <nav class="card mt-8 p-5" aria-label="In this guide">
+            <nav class="card mt-8 p-5 lg:hidden" aria-label="In this guide">
                 <p class="text-sm font-semibold">In this guide</p>
                 <ol class="mt-3 grid gap-x-6 gap-y-1.5 text-sm text-ink-2 sm:grid-cols-2">
                     @foreach ($toc as $i => $item)
@@ -75,8 +85,9 @@
             @endforeach
         </div>
 
-        <aside class="tray mt-14">
-            <div class="card p-6 text-center sm:p-8">
+        <aside class="mt-14">
+            <div class="card spotlight-featured relative isolate overflow-hidden p-6 text-center sm:p-8">
+                <span class="featured-glow" aria-hidden="true"><span></span></span>
                 <p class="text-xl font-bold tracking-[-0.025em]">Launch your product on RankedLaunch</p>
                 <p class="mx-auto mt-2 max-w-md text-sm text-ink-2">A daily ranked launch board for indie makers. Get early users, honest feedback, a permanent product page and a badge for your site.</p>
                 <div class="mt-5 flex flex-wrap justify-center gap-2.5">
@@ -87,16 +98,43 @@
         </aside>
     </article>
 
+    {{-- Desktop: sticky contents with the current section highlighted, and share links --}}
+    <aside class="hidden lg:block">
+        <div class="sticky top-24 space-y-6">
+            @if (count($toc) > 2)
+                <nav aria-label="In this guide" data-toc>
+                    <p class="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-ink-2">In this guide</p>
+                    <ol class="blog-toc">
+                        @foreach ([...$toc, ['id' => 'faq', 'title' => 'FAQ']] as $item)
+                            <li><a href="#{{ $item['id'] }}" data-toc-link="{{ $item['id'] }}">{{ $item['title'] }}</a></li>
+                        @endforeach
+                    </ol>
+                </nav>
+            @endif
+
+            <div>
+                <p class="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-ink-2">Share</p>
+                <div class="flex gap-2">
+                    <a href="https://twitter.com/intent/tweet?text={{ rawurlencode($post['title']) }}&url={{ rawurlencode($post['url']) }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">X</a>
+                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ rawurlencode($post['url']) }}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">LinkedIn</a>
+                    <button type="button" class="btn btn-outline btn-sm" data-copy-link="{{ $post['url'] }}">Copy link</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+    </div>
+
     @if ($related->isNotEmpty())
         <section class="mx-auto mt-16 max-w-6xl px-4 sm:px-6">
             <h2 class="text-xl font-bold tracking-[-0.025em]">Keep reading</h2>
-            <div class="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($related as $next)
-                    <a href="{{ $next['url'] }}" class="tray card-hover group block" data-reveal>
-                        <article class="card h-full overflow-hidden">
-                            <img src="{{ $next['image'] }}" alt="{{ $next['image_alt'] }}" width="1600" height="900" loading="lazy" class="aspect-[16/9] w-full object-cover">
+                    <a href="{{ $next['url'] }}" class="card card-hover group block overflow-hidden" data-reveal>
+                        <article class="h-full">
+                            <span class="block aspect-[16/9] overflow-hidden bg-fill"><img src="{{ $next['image'] }}" alt="{{ $next['image_alt'] }}" width="1600" height="900" loading="lazy" class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"></span>
                             <div class="p-5">
-                                <h3 class="font-bold leading-snug tracking-[-0.015em]">{{ $next['title'] }}</h3>
+                                <span class="blog-topic">{{ $next['topic'] }}</span>
+                                <h3 class="mt-2.5 font-bold leading-snug tracking-[-0.015em]">{{ $next['title'] }}</h3>
                                 <p class="mt-2 line-clamp-2 text-sm text-ink-2">{{ $next['excerpt'] }}</p>
                             </div>
                         </article>

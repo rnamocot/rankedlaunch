@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Vote;
+use App\Services\Blog;
 use App\Services\VisitorTracker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
@@ -71,6 +72,8 @@ class HomeController extends Controller
             'today' => ['Visitors today', $visitors['today']],
             'launches' => ['Launching today', $today->count()],
             'upvotes' => ['Upvotes today', Vote::where('created_at', '>=', today())->count()],
+            'apps' => ['All apps', Product::live()->count()],
+            'members' => ['Members', User::whereNull('banned_at')->where('email', 'not like', '%'.User::PLACEHOLDER_DOMAIN)->count()],
         ];
 
         // "Happening now" stream and the flowing logo strip: real launches and activity only.
@@ -88,7 +91,9 @@ class HomeController extends Controller
         $allApps = Product::live()->with($with)->withCount('comments')->latest('launch_date')->latest('id')->limit(20)->get();
         $allAppsTotal = Product::live()->count();
 
-        return view('home', compact('today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart'));
+        $posts = app(Blog::class)->all()->take(3);
+
+        return view('home', compact('posts', 'today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart'));
     }
 
     /** One earlier launch day for the homepage feed's "Show more" button. */

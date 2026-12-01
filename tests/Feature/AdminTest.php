@@ -48,7 +48,7 @@ class AdminTest extends TestCase
         ActivityLog::record('payment', 'Test payment', $p);
 
         foreach (['/admin', '/admin/products', '/admin/products?status=pending', "/admin/products/{$p->slug}/edit", '/admin/users', "/admin/users/{$p->user_id}",
-            '/admin/payments', '/admin/votes', '/admin/subscribers', '/admin/categories', '/admin/activity', '/admin/settings', '/admin/system'] as $url) {
+            '/admin/payments', '/admin/votes', '/admin/subscribers', '/admin/categories', '/admin/activity', '/admin/settings', '/admin/system', '/admin/analytics', '/admin/analytics?days=7', '/admin/analytics?days=90'] as $url) {
             $this->actingAs($this->admin)->get($url)->assertOk();
         }
 
@@ -199,5 +199,42 @@ class AdminTest extends TestCase
 
         $this->actingAs($stranger)->post("/admin/products/{$product->slug}/transfer", ['owner' => $stranger->email])->assertNotFound();
         $this->assertNotSame($stranger->id, $product->fresh()->user_id);
+    }
+
+    public function test_analytics_shows_views_and_clicks_for_the_period(): void
+    {
+        $product = $this->product(['name' => 'Viewed App']);
+        DB::table('product_daily_stats')->insert([
+            ['product_id' => $product->id, 'date' => today()->toDateString(), 'views' => 40, 'clicks' => 10],
+            ['product_id' => $product->id, 'date' => today()->subDays(60)->toDateString(), 'views' => 500, 'clicks' => 100],
+        ]);
+
+        $this->actingAs($this->admin)->get('/admin/analytics?days=30')
+            ->assertOk()
+            ->assertSee('Viewed App')
+            ->assertSee('40 views')
+            ->assertSee('25% CTR')
+            ->assertDontSee('540 views');
+    }
+
+    public function test_sidebar_badges_count_new_items_and_clear_when_section_is_opened(): void
+    {
+        $this->product(['status' => 'pending']);
+        $this->product(['status' => 'pending']);
+        User::factory()->count(3)->create();
+
+        $this->actingAs($this->admin)->get('/admin')
+            ->assertSee('2 waiting for review')
+            ->assertSee('new sign-ups');
+
+        $this->actingAs($this->admin)->get('/admin/users');
+
+        $this->travel(1)->minutes();
+        $this->actingAs($this->admin->fresh())->get('/admin')
+            ->assertSee('2 waiting for review')
+            ->assertDontSee('new sign-ups');
+
+        User::factory()->create();
+        $this->actingAs($this->admin->fresh())->get('/admin')->assertSee('1 new sign-ups');
     }
 }

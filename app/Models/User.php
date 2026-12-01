@@ -27,6 +27,7 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'banned_at' => 'datetime',
             'streak_last_date' => 'date',
+            'admin_seen' => 'array',
         ];
     }
 

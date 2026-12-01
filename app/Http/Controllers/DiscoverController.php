@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Blog;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +13,7 @@ class DiscoverController extends Controller
 {
     public const SORTS = ['top' => 'Most upvoted', 'new' => 'Newest', 'trending' => 'Trending'];
 
-    public function index(Request $request)
+    public function index(Request $request, Blog $blog)
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
@@ -40,7 +41,9 @@ class DiscoverController extends Controller
 
         return view('discover', [
             'products' => $products,
-            'categories' => Category::orderBy('sort')->get(),
+            'categories' => Category::withCount(['products' => fn ($query) => $query->live()])->orderBy('sort')->get(),
+            'totalLive' => Product::live()->count(),
+            'posts' => $blog->all()->take(4),
             'filters' => $filters + ['q' => $q, 'sort' => $sort],
             'sorts' => self::SORTS,
         ]);

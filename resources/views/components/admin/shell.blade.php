@@ -1,15 +1,16 @@
 @props(['title', 'subtitle' => null])
 @php
-    $pendingCount = \App\Models\Product::where('status', 'pending')->count();
+    $badges = app(\App\Services\AdminBadges::class)->for(auth()->user());
     $nav = [
         ['Overview', 'admin.index', 'chart', null],
-        ['Products', 'admin.products.*', 'grid', $pendingCount ?: null, 'admin.products.index'],
-        ['Users', 'admin.users.*', 'users', null, 'admin.users.index'],
-        ['Payments', 'admin.payments*', 'medal', null, 'admin.payments'],
+        ['Analytics', 'admin.analytics', 'eye', null],
+        ['Products', 'admin.products.*', 'grid', $badges['products'], 'admin.products.index', 'waiting for review'],
+        ['Users', 'admin.users.*', 'users', $badges['users'], 'admin.users.index', 'new sign-ups'],
+        ['Payments', 'admin.payments*', 'medal', $badges['payments'], 'admin.payments', 'new payments'],
         ['Votes', 'admin.votes', 'chevron-up', null],
-        ['Subscribers', 'admin.subscribers*', 'send', null, 'admin.subscribers.index'],
+        ['Subscribers', 'admin.subscribers*', 'send', $badges['subscribers'], 'admin.subscribers.index', 'new subscribers'],
         ['Categories', 'admin.categories*', 'pin', null, 'admin.categories'],
-        ['Chat', 'admin.chat*', 'send', null, 'admin.chat'],
+        ['Chat', 'admin.chat*', 'send', $badges['chat'], 'admin.chat', 'new messages'],
         ['Activity', 'admin.activity', 'clock', null],
         ['Settings', 'admin.settings*', 'code', null, 'admin.settings'],
         ['System', 'admin.system*', 'shield', null, 'admin.system'],
@@ -29,7 +30,7 @@
                         <x-icon :name="$icon" :size="16" />
                         <span>{{ $label }}</span>
                         @if ($badge)
-                            <span class="ml-auto min-w-5 rounded-full bg-ink px-1.5 text-center text-[0.6875rem] font-semibold leading-5 text-on-ink tabular-nums">{{ $badge }}</span>
+                            <span class="ml-auto min-w-5 rounded-full bg-danger px-1.5 text-center text-[0.6875rem] font-semibold leading-5 text-white tabular-nums" title="{{ $badge }} {{ $item[5] ?? '' }}">{{ $badge > 99 ? '99+' : $badge }}<span class="sr-only"> {{ $item[5] ?? '' }}</span></span>
                         @endif
                     </a>
                 @endforeach

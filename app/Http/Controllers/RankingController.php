@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
+use App\Services\Blog;
 
 class RankingController extends Controller
 {
@@ -14,7 +16,7 @@ class RankingController extends Controller
         'all-time' => 'All time',
     ];
 
-    public function show(string $period = 'week')
+    public function show(Blog $blog, string $period = 'all-time')
     {
         abort_unless(array_key_exists($period, self::PERIODS), 404);
 
@@ -26,10 +28,21 @@ class RankingController extends Controller
             'all-time' => Product::launched(),
         };
 
-        $products = $query->with('category')->ranked()->paginate(30);
+        $products = (clone $query)->with('category')->ranked()->paginate(30);
+
+        $categoryIds = (clone $query)->whereNotNull('category_id')
+            ->selectRaw('category_id, COUNT(*) as n')->groupBy('category_id')->orderByDesc('n')->limit(6)->pluck('n', 'category_id');
 
         return view('rankings', [
             'products' => $products,
+            'summary' => [
+                'launches' => $products->total(),
+                'upvotes' => (int) (clone $query)->sum('votes_count'),
+            ],
+            'topCategories' => Category::whereIn('id', $categoryIds->keys())->get()
+                ->each(fn (Category $c) => $c->setAttribute('period_count', $categoryIds[$c->id]))
+                ->sortByDesc('period_count')->values(),
+            'posts' => $blog->all()->take(3),
             'period' => $period,
             'periods' => self::PERIODS,
         ]);

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * File-based blog. Post metadata lives here; each post body is a Blade view
@@ -12,6 +13,29 @@ use Illuminate\Support\Collection;
  */
 class Blog
 {
+    /** Topic of each post, for the blog index filter. Posts not listed fall under "Guides". */
+    public const TOPICS = [
+        'product-hunt-alternatives' => 'Launch',
+        'product-launch-checklist' => 'Launch',
+        'how-to-write-a-tagline' => 'Launch',
+        'how-to-get-first-100-users' => 'Growth',
+        'build-in-public-guide' => 'Growth',
+        'how-to-find-beta-testers' => 'Growth',
+        'backlinks-for-new-websites' => 'Marketing',
+        'market-saas-with-no-budget' => 'Marketing',
+        'quiz-funnel-lead-generation' => 'Marketing',
+        'how-to-validate-a-startup-idea' => 'Product',
+        'saas-pricing-strategy' => 'Product',
+        'listen-to-philippine-radio-online' => 'Tools & apps',
+        'rice-store-management-app' => 'Tools & apps',
+        'pickleball-club-management-software' => 'Tools & apps',
+        'sari-sari-store-inventory-app' => 'Tools & apps',
+        'offline-pos-for-sari-sari-store' => 'Tools & apps',
+        'crm-for-freelancers' => 'Tools & apps',
+        'free-online-tools-for-developers' => 'Tools & apps',
+        'how-to-do-the-ai-zombie-trend' => 'Tools & apps',
+    ];
+
     /**
      * @var array<int, array{slug: string, title: string, seo_title: string, description: string, excerpt: string, published: string, updated?: string, image_alt: string, faq: array<int, array{0: string, 1: string}>}>
      */
@@ -335,6 +359,30 @@ class Blog
     }
 
     /**
+     * Topics in display order, with how many posts each has.
+     *
+     * @return Collection<string, int>
+     */
+    public function topics(): Collection
+    {
+        $counts = $this->all()->countBy('topic');
+
+        return collect([...array_values(self::TOPICS), 'Guides'])->unique()
+            ->mapWithKeys(fn (string $topic) => [$topic => $counts[$topic] ?? 0])
+            ->filter();
+    }
+
+    /** Minutes to read a post's body at 230 words a minute, cached until the post's view file changes. */
+    public function readingMinutes(array $post): int
+    {
+        $path = resource_path('views/blog/posts/'.$post['slug'].'.blade.php');
+
+        return Cache::rememberForever('blog-minutes:'.$post['slug'].':'.@filemtime($path), fn () => max(1, (int) round(
+            str_word_count(strip_tags(view($post['view'])->render())) / 230
+        )));
+    }
+
+    /**
      * @param  array<string, mixed>  $post
      * @return array<string, mixed>
      */
@@ -347,6 +395,7 @@ class Blog
             'image' => asset('images/blog/'.$post['slug'].'.webp'),
             'url' => route('blog.show', $post['slug']),
             'view' => 'blog.posts.'.$post['slug'],
+            'topic' => self::TOPICS[$post['slug']] ?? 'Guides',
         ];
     }
 }

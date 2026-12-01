@@ -19,7 +19,7 @@
     <nav class="segmented mt-5 max-w-full overflow-x-auto" aria-label="Status">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('admin.products.index', array_filter(['status' => $key, 'q' => $q, 'plan' => $plan])) }}" @if((string) $status === $key) aria-current="page" @endif>
-                {{ $label }}@if($key && in_array($key, \App\Http\Controllers\Admin\ProductController::STATUSES) && ($counts[$key] ?? 0)) <span class="tabular-nums text-ink-2">{{ $counts[$key] }}</span>@endif
+                {{ $label }}@if($key === 'pending' && ($counts[$key] ?? 0)) <span class="ml-0.5 inline-block min-w-5 rounded-full bg-danger px-1.5 text-center text-[0.6875rem] font-semibold leading-5 text-white tabular-nums">{{ $counts[$key] }}</span>@elseif($key && in_array($key, \App\Http\Controllers\Admin\ProductController::STATUSES) && ($counts[$key] ?? 0)) <span class="tabular-nums text-ink-2">{{ $counts[$key] }}</span>@endif
             </a>
         @endforeach
     </nav>

@@ -7,12 +7,12 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
-/** Top makers (upvotes earned), top supporters (upvotes given) and active streaks. */
+/** Top makers (upvotes earned), top supporters (upvotes given), active streaks and every member. */
 class LeaderboardController extends Controller
 {
-    public const PERIODS = ['month' => 'This month', 'all-time' => 'All time'];
+    public const PERIODS = ['all-time' => 'All time', 'month' => 'This month'];
 
-    public function show(string $period = 'month'): View
+    public function show(string $period = 'all-time'): View
     {
         abort_unless(array_key_exists($period, self::PERIODS), 404);
 
@@ -32,6 +32,15 @@ class LeaderboardController extends Controller
                 ->where('streak_days', '>', 1)
                 ->orderByDesc('streak_days')->orderBy('id')
                 ->limit(10)->get(),
+            // Real sign-ups only: placeholder accounts (e.g. the directory listings owner) stay out.
+            'members' => User::whereNull('banned_at')
+                ->where('email', 'not like', '%'.User::PLACEHOLDER_DOMAIN)
+                ->withCount(['products as launches' => fn ($q) => $q->launched()])
+                ->withCount('votes as given')
+                ->latest()->orderByDesc('id')
+                ->paginate(48)
+                ->withQueryString()
+                ->fragment('members'),
         ]);
     }
 

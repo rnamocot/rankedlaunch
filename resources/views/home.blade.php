@@ -58,16 +58,16 @@
                 <p class="mt-3 text-sm text-ink-2">Free to list. No card needed.</p>
             </div>
 
-            <div class="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+            <div class="flex flex-col gap-7">
                 <x-flip-clock :to="today('UTC')->addDay()" label="Today’s voting closes in" />
-                <dl class="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+                <dl class="grid grid-cols-2 gap-x-6 gap-y-5 min-[480px]:grid-cols-3">
                     @foreach ($heroStats as $key => [$label, $value])
-                        <div>
-                            <dd class="flex items-center gap-2 text-[1.5rem] font-bold leading-none tabular-nums tracking-[-0.03em]">
+                        <div class="hero-stat flex flex-col-reverse">
+                            <dd class="flex items-center gap-2 text-[1.625rem] font-bold leading-none tabular-nums tracking-[-0.035em]">
                                 @if ($key === 'live')<span class="live-dot" aria-hidden="true"></span>@endif
                                 <span @if (in_array($key, ['live', 'today'])) data-presence="{{ $key }}" @endif data-countup="{{ $value }}">{{ number_format($value) }}</span>
                             </dd>
-                            <dt class="mt-1.5 text-xs text-ink-2">{{ $label }}</dt>
+                            <dt class="mb-2">{{ $label }}</dt>
                         </div>
                     @endforeach
                 </dl>
@@ -76,23 +76,51 @@
 
         {{-- Spotlight: a featured Pro launch, else today's #1 --}}
         @if ($spot)
-            <article class="story-card group relative isolate flex min-h-[28rem] flex-col" data-reveal>
-                <div class="story-art" aria-hidden="true"><img src="{{ $spot->logoUrl() }}" alt=""></div>
+            @php
+                $isFeaturedSpot = $spotlight['accent'];
+                $spotRank = $spot->dailyRank();
+            @endphp
+            {{-- Logo on a "stage" with slowly orbiting rings; featured adds a warm glow and border light (.spotlight in app.css) --}}
+            <article class="story-card spotlight group relative isolate flex min-h-[28rem] flex-col {{ $isFeaturedSpot ? 'spotlight-featured' : '' }}" data-reveal>
+                @if ($isFeaturedSpot)
+                    <span class="featured-glow" aria-hidden="true"><span></span></span>
+                @else
+                    <div class="story-art" aria-hidden="true"><img src="{{ $spot->logoUrl() }}" alt=""></div>
+                @endif
                 <a href="{{ route('product', $spot) }}" class="absolute inset-0 z-10" aria-label="{{ $spot->name }}"></a>
-                <div class="p-6 sm:p-7">
-                    <p class="story-eyebrow {{ $spotlight['accent'] ? '!text-accent' : '' }}">{{ $spotlight['accent'] ? 'Featured launch' : '#1 launch of the day' }}</p>
-                    <h2 class="mt-2 text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">{{ $spot->name }}</h2>
-                    <p class="mt-1.5 line-clamp-2 text-[0.9375rem] leading-snug text-ink-2">{{ $spot->tagline }}</p>
+
+                <div class="flex items-center justify-between gap-3 px-6 pt-6 sm:px-7">
+                    @if ($isFeaturedSpot)
+                        <span class="spotlight-badge"><x-icon name="flame" :size="12" :stroke="2.25" class="spotlight-flame" /> Featured launch</span>
+                    @else
+                        <p class="story-eyebrow">#1 launch of the day</p>
+                    @endif
+                    @if ($spotRank)
+                        <span class="text-xs font-semibold tabular-nums text-ink-2">#{{ $spotRank }} today</span>
+                    @endif
                 </div>
-                <div class="flex flex-1 items-center justify-center py-4">
-                    <span class="app-icon size-28 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.35)] transition-transform duration-500 group-hover:scale-105"><img src="{{ $spot->logoUrl() }}" alt="" width="112" height="112"></span>
+
+                <div class="spotlight-stage" aria-hidden="true">
+                    <span class="spotlight-ring spotlight-ring-outer"></span>
+                    <span class="spotlight-ring spotlight-ring-orbit"><span class="spotlight-orbiter"></span></span>
+                    <span class="spotlight-ring spotlight-ring-inner"></span>
+                    <span class="app-icon spotlight-logo size-24"><img src="{{ $spot->logoUrl() }}" alt="" width="96" height="96"></span>
                 </div>
-                <div class="story-footer relative z-20">
-                    <span class="app-icon size-10"><img src="{{ $spot->logoUrl() }}" alt="" loading="lazy"></span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block truncate text-sm font-semibold">{{ $spot->name }}</span>
-                        <span class="block truncate text-xs text-ink-2">{{ $spot->category?->name ?? 'New launch' }}</span>
-                    </span>
+
+                <div class="px-6 text-center sm:px-7">
+                    <h2 class="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">{{ $spot->name }}</h2>
+                    <p class="mx-auto mt-1.5 line-clamp-2 max-w-xs text-[0.9375rem] leading-snug text-ink-2">{{ $spot->tagline }}</p>
+                    <p class="meta mt-3 flex justify-center">
+                        <span>{{ $spot->category?->name ?? 'New launch' }}</span>
+                        <span>{{ $spot->pricingLabel() }}</span>
+                    </p>
+                </div>
+
+                <div class="story-footer relative z-20 mt-5">
+                    <a href="{{ $spot->outboundUrl() }}" target="_blank" rel="{{ $spot->linkRel() }}{{ $isFeaturedSpot ? ' sponsored' : '' }}" data-track-click="{{ route('click', $spot) }}"
+                       class="btn btn-primary btn-sm flex-1">
+                        Visit {{ $spot->name }} <x-icon name="arrow-up-right" :size="14" :stroke="2" />
+                    </a>
                     <x-vote-button :product="$spot" :voted-ids="$votedIds" />
                 </div>
             </article>
@@ -279,6 +307,8 @@
                     </ul>
                 </section>
             @endif
+
+            <x-blog-sidebar :posts="$posts" />
         </aside>
     </section>
 

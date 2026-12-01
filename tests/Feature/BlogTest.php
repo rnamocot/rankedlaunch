@@ -35,6 +35,18 @@ class BlogTest extends TestCase
         }
     }
 
+    public function test_blog_index_filters_by_topic_and_ignores_unknown_topics(): void
+    {
+        $launch = app(Blog::class)->find('product-launch-checklist');
+        $tools = app(Blog::class)->find('crm-for-freelancers');
+
+        $this->get('/blog?topic=Launch')->assertOk()
+            ->assertSee('href="'.$launch['url'].'"', false)
+            ->assertDontSee('href="'.$tools['url'].'"', false);
+
+        $this->get('/blog?topic=Nonsense')->assertOk()->assertSee('href="'.$tools['url'].'"', false);
+    }
+
     public function test_unknown_post_returns_not_found(): void
     {
         $this->get('/blog/does-not-exist')->assertNotFound();

@@ -3,34 +3,72 @@
         $proPrice = \App\Services\Pricing::dollars($pricing->priceFor('pro'));
     @endphp
 
-    {{-- Hero --}}
-    <section class="intro mx-auto max-w-4xl px-4 pt-16 pb-12 text-center sm:px-6 sm:pt-20">
-        <p class="text-sm font-medium text-ink-2">For makers and founders</p>
-        <h1 class="display mx-auto mt-4 max-w-3xl">Your product deserves<br class="hidden sm:block"> more than a quiet launch.</h1>
-        <p class="mx-auto mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-ink-2">
-            RankedLaunch puts your product in front of early adopters, gives it a page that ranks on Google, and a backlink that keeps working after launch day.
-        </p>
-        <div class="mt-8 flex flex-wrap justify-center gap-2.5">
-            <a href="{{ route('submit') }}" class="btn btn-primary btn-lg">Launch your product <x-icon name="arrow-right" :size="16" :stroke="2" /></a>
-            <a href="{{ route('how-it-works') }}" class="btn btn-outline btn-lg">How launches work</a>
-        </div>
-        <p class="mt-5 text-sm text-ink-2">
-            Already live? <span class="font-semibold text-ink">List it today.</span> Launching soon? <span class="font-semibold text-ink">Pick any day, free.</span>
-        </p>
-    </section>
+    {{-- Hero: the pitch, and a preview of how a launch sits on the board --}}
+    <section class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pt-16 pb-12 sm:px-6 sm:pt-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div class="intro text-center lg:text-left">
+            <p class="story-eyebrow">For makers and founders</p>
+            <h1 class="display mt-4">Your product deserves more than a quiet launch.</h1>
+            <p class="mx-auto mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-ink-2 lg:mx-0">
+                RankedLaunch puts your product in front of early adopters, gives it a page that ranks on Google, and a backlink that keeps working after launch day.
+            </p>
+            <div class="mt-8 flex flex-wrap justify-center gap-2.5 lg:justify-start">
+                <a href="{{ route('submit') }}" class="btn btn-primary btn-lg">Launch your product <x-icon name="arrow-right" :size="16" :stroke="2" /></a>
+                <a href="{{ route('how-it-works') }}" class="btn btn-outline btn-lg">How launches work</a>
+            </div>
+            <p class="mt-5 text-sm text-ink-2">
+                Already live? <span class="font-semibold text-ink">List it today.</span> Launching soon? <span class="font-semibold text-ink">Pick any day, free.</span>
+            </p>
 
-    @if ($recent->isNotEmpty())
-        <section class="mx-auto max-w-4xl px-4 sm:px-6">
-            <p class="text-center text-xs font-medium text-ink-3">Recently launched</p>
-            <div class="mt-4 flex flex-wrap justify-center gap-3">
-                @foreach ($recent as $item)
-                    <a href="{{ route('product', $item) }}" title="{{ $item->name }}" class="app-icon size-11 transition hover:-translate-y-0.5">
-                        <img src="{{ $item->logoUrl() }}" alt="{{ $item->name }}" loading="lazy">
-                    </a>
+            @if ($recent->isNotEmpty())
+                <div class="mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
+                    <span class="flex -space-x-2">
+                        @foreach ($recent->take(6) as $item)
+                            <a href="{{ route('product', $item) }}" title="{{ $item->name }}" class="app-icon size-9 !rounded-[0.6rem] ring-2 ring-[var(--bg)] transition hover:-translate-y-0.5">
+                                <img src="{{ $item->logoUrl() }}" alt="{{ $item->name }}" loading="lazy">
+                            </a>
+                        @endforeach
+                    </span>
+                    <span class="text-sm text-ink-2">Joined by makers launching every day</span>
+                </div>
+            @endif
+        </div>
+
+        {{-- Board preview: "your product" at #1, real recent launches below --}}
+        <div class="card featured-spot relative mx-auto w-full max-w-md overflow-visible px-4 pt-10 pb-4" aria-hidden="true" data-reveal>
+            <span class="featured-glow"><span></span></span>
+            <span class="featured-ribbon">Your launch</span>
+            <p class="absolute top-3 right-4 text-[0.6875rem] font-semibold uppercase tracking-[0.06em] text-ink-2">Today’s board</p>
+            <ol class="space-y-1.5">
+                <li class="launch-preview-row launch-preview-you">
+                    <span class="w-4 text-sm font-bold tabular-nums">1</span>
+                    <span class="grid size-11 shrink-0 place-items-center rounded-[0.75rem] bg-ink text-on-ink"><x-logo :size="22" :wordmark="false" /></span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-sm font-semibold">Your product</span>
+                        <span class="block truncate text-xs text-ink-2">The tagline people remember</span>
+                    </span>
+                    <span class="launch-preview-votes is-you"><x-icon name="chevron-up" :size="13" :stroke="2.5" /><span data-countup="248">248</span></span>
+                </li>
+                @foreach ($recent->take(3) as $i => $item)
+                    <li class="launch-preview-row">
+                        <span class="w-4 text-sm font-semibold tabular-nums text-ink-2">{{ $i + 2 }}</span>
+                        <span class="app-icon size-11"><img src="{{ $item->logoUrl() }}" alt="" loading="lazy"></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-semibold">{{ $item->name }}</span>
+                            <span class="block truncate text-xs text-ink-2">{{ $item->tagline }}</span>
+                        </span>
+                        <span class="launch-preview-votes"><x-icon name="chevron-up" :size="13" :stroke="2.5" />{{ min($item->votes_count, 247 - $i * 31) }}</span>
+                    </li>
+                @endforeach
+            </ol>
+            <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+                @foreach ([['eye', 'Page views'], ['pointer', 'Site visits'], ['medal', 'Winner badge']] as [$icon, $label])
+                    <span class="rounded-xl bg-[color-mix(in_srgb,var(--surface)_70%,transparent)] px-2 py-2.5 text-[0.6875rem] font-medium text-ink-2 shadow-[inset_0_0_0_1px_var(--line)]">
+                        <x-icon :name="$icon" :size="15" class="mx-auto mb-1 text-ink" />{{ $label }}
+                    </span>
                 @endforeach
             </div>
-        </section>
-    @endif
+        </div>
+    </section>
 
     <div class="mx-auto mt-14 max-w-4xl px-4 sm:px-6">
         <x-promo-banner :pricing="$pricing">
@@ -152,7 +190,8 @@
 
     {{-- Final CTA --}}
     <section class="mx-auto mt-24 max-w-3xl px-4 sm:px-6">
-        <div class="card px-6 py-12 text-center sm:px-12" data-reveal>
+        <div class="card spotlight-featured relative isolate overflow-hidden px-6 py-12 text-center sm:px-12" data-reveal>
+            <span class="featured-glow" aria-hidden="true"><span></span></span>
             <x-logo :size="40" :wordmark="false" class="text-ink" />
             <h2 class="section-title mt-5">Ready when you are.</h2>
             <p class="mx-auto mt-2 max-w-md text-ink-2">Two minutes to submit. Your page, your date, your launch.</p>

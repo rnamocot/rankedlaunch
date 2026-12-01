@@ -177,7 +177,31 @@ class EngagementTest extends TestCase
         $this->product(User::factory()->create(['name' => 'Big Maker']), ['name' => 'Big', 'votes_count' => 30]);
 
         $this->get('/makers')->assertOk()->assertSeeInOrder(['Big Maker', 'Small Maker']);
-        $this->get('/makers/all-time')->assertOk();
+        $this->get('/makers/month')->assertOk()->assertSeeInOrder(['Big Maker', 'Small Maker']);
         $this->get('/makers/forever')->assertNotFound();
+    }
+
+    public function test_rankings_default_to_all_time(): void
+    {
+        $this->product(User::factory()->create(), ['name' => 'Classic App', 'votes_count' => 5, 'launch_date' => today()->subMonths(4)]);
+
+        $this->get('/rankings')->assertOk()->assertSee('Classic App');
+        $this->get('/rankings/week')->assertOk()->assertDontSee('Classic App');
+    }
+
+    public function test_makers_page_defaults_to_all_time_and_lists_every_member(): void
+    {
+        $this->product(User::factory()->create(['name' => 'Veteran Maker']), ['name' => 'Old', 'votes_count' => 9, 'launch_date' => today()->subMonths(3)]);
+        User::factory()->create(['name' => 'Quiet Member']);
+        User::factory()->create(['name' => 'Banned Member', 'banned_at' => now()]);
+
+        $this->get('/makers')
+            ->assertOk()
+            ->assertSee('Veteran Maker')
+            ->assertSee('All members')
+            ->assertSee('Quiet Member')
+            ->assertDontSee('Banned Member');
+
+        $this->get('/makers/month')->assertOk()->assertSeeInOrder(['No launches', 'All members']);
     }
 }

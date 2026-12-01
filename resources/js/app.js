@@ -915,27 +915,33 @@ document.querySelectorAll('[data-popover]').forEach((root) => {
 document.querySelectorAll('[data-featured-spot]').forEach((spot) => {
     const slides = [...spot.querySelectorAll('[data-slide]')];
     const dots = [...spot.querySelectorAll('[data-dot]')];
+    const progress = spot.querySelector('[data-progress]');
     if (slides.length < 2) return;
     let index = 0;
-    let paused = false;
+    const autoplay = progress && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // The progress line's CSS animation is the timer: it pauses on hover/focus and advances on end.
+    const restartProgress = () => {
+        if (!autoplay) return;
+        progress.classList.remove('is-running');
+        void progress.offsetWidth;
+        progress.classList.add('is-running');
+    };
 
     const show = (next) => {
         index = (next + slides.length) % slides.length;
         slides.forEach((slide, i) => (slide.hidden = i !== index));
         dots.forEach((dot, i) => dot.setAttribute('aria-current', i === index ? 'true' : 'false'));
+        restartProgress();
     };
 
     spot.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1));
     spot.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
     dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
 
-    spot.addEventListener('mouseenter', () => (paused = true));
-    spot.addEventListener('mouseleave', () => (paused = false));
-    spot.addEventListener('focusin', () => (paused = true));
-    spot.addEventListener('focusout', () => (paused = false));
-
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        setInterval(() => { if (!paused && !document.hidden) show(index + 1); }, 6000);
+    if (autoplay) {
+        progress.addEventListener('animationend', () => show(index + 1));
+        restartProgress();
     }
 });
 
@@ -1332,3 +1338,43 @@ document.querySelectorAll('[data-stream]').forEach((stream) => {
     }
     window.addEventListener('pagehide', () => clearTimeout(timer));
 });
+
+// Blog post: copy the post link.
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-copy-link]');
+    if (!button) return;
+    try {
+        await navigator.clipboard.writeText(button.dataset.copyLink);
+        const label = button.textContent;
+        button.textContent = 'Copied';
+        setTimeout(() => (button.textContent = label), 1500);
+    } catch {
+        // Clipboard blocked: nothing to do, the address bar has the link.
+    }
+});
+
+// Blog post: reading progress bar and the current section in the sticky contents.
+const article = document.querySelector('[data-article]');
+if (article) {
+    const bar = document.querySelector('[data-reading-progress]');
+    const updateProgress = () => {
+        const rect = article.getBoundingClientRect();
+        const total = rect.height - window.innerHeight;
+        const done = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 1;
+        if (bar) bar.style.transform = `scaleX(${done})`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    updateProgress();
+
+    const links = new Map([...document.querySelectorAll('[data-toc-link]')].map((link) => [link.dataset.tocLink, link]));
+    if (links.size) {
+        const headings = [...links.keys()].map((id) => document.getElementById(id)).filter(Boolean);
+        const setActive = () => {
+            const current = headings.filter((h) => h.getBoundingClientRect().top < 140).pop() ?? headings[0];
+            links.forEach((link, id) => link.toggleAttribute('aria-current', id === current?.id));
+        };
+        window.addEventListener('scroll', setActive, { passive: true });
+        setActive();
+    }
+}

@@ -3,14 +3,25 @@
 namespace App\Http\Controllers;
 
 use App\Services\Blog;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /** Guides for makers: launch platforms, launch day, first users, backlinks and marketing. */
 class BlogController extends Controller
 {
-    public function index(Blog $blog): View
+    public function index(Request $request, Blog $blog): View
     {
-        return view('blog.index', ['posts' => $blog->all()]);
+        $topics = $blog->topics();
+        $topic = $topics->has($request->query('topic')) ? $request->query('topic') : null;
+
+        $posts = $blog->all()->map(fn (array $post) => $post + ['minutes' => $blog->readingMinutes($post)]);
+
+        return view('blog.index', [
+            'posts' => $posts,
+            'filtered' => $topic ? $posts->where('topic', $topic)->values() : null,
+            'topics' => $topics,
+            'topic' => $topic,
+        ]);
     }
 
     public function show(Blog $blog, string $slug): View
@@ -28,7 +39,7 @@ class BlogController extends Controller
             'post' => $post,
             'body' => $body,
             'toc' => $toc,
-            'readingMinutes' => max(1, (int) round(str_word_count(strip_tags($body)) / 230)),
+            'readingMinutes' => $blog->readingMinutes($post),
             'related' => $blog->related($slug),
         ]);
     }

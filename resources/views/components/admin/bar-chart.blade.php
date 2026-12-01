@@ -1,6 +1,6 @@
-@props(['title', 'series', 'format' => 'int'])
+@props(['title', 'series', 'format' => 'int', 'period' => 'Last 30 days'])
 {{--
-    Single-series daily bar chart (30 days). One ink color, so no legend: the title names the series.
+    Single-series daily bar chart (any number of days). One ink color, so no legend: the title names the series.
     Thin bars, 2px gaps, 3px rounded tops anchored to the baseline, recessive axis, hover tooltip per day,
     and a table view for screen readers and exact numbers.
 --}}
@@ -18,12 +18,12 @@
 <figure {{ $attributes->merge(['class' => 'card p-5']) }} data-chart>
     <figcaption class="flex items-baseline justify-between gap-3">
         <span class="text-sm font-semibold">{{ $title }}</span>
-        <span class="text-xs text-ink-2">Last 30 days</span>
+        <span class="text-xs text-ink-2">{{ $period }}</span>
     </figcaption>
     <p class="mt-2 text-[1.625rem] font-bold tabular-nums tracking-[-0.03em]">{{ $fmt($total) }}</p>
 
     <div class="relative mt-4">
-        <svg viewBox="0 0 {{ $W }} {{ $H + 1 }}" class="block h-36 w-full overflow-visible" preserveAspectRatio="none" role="img" aria-label="{{ $title }}, last 30 days, total {{ $fmt($total) }}">
+        <svg viewBox="0 0 {{ $W }} {{ $H + 1 }}" class="block h-36 w-full overflow-visible" preserveAspectRatio="none" role="img" aria-label="{{ $title }}, {{ Str::lower($period) }}, total {{ $fmt($total) }}">
             {{-- Recessive top gridline at the max value --}}
             <line x1="0" x2="{{ $W }}" y1="0.5" y2="0.5" stroke="var(--line)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke" />
             @foreach ($series as $i => $point)

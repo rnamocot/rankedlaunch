@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureNotBanned;
+use App\Http\Middleware\MarkAdminSectionSeen;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackStreak;
 use Illuminate\Foundation\Application;
@@ -20,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
         $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [EnsureNotBanned::class, TrackStreak::class]);
-        $middleware->alias(['admin' => EnsureAdmin::class]);
+        $middleware->alias(['admin' => EnsureAdmin::class, 'admin.seen' => MarkAdminSectionSeen::class]);
         // Beacons can't send a CSRF token; the click endpoint only bumps a counter.
         $middleware->preventRequestForgery(except: ['webhooks/*', 'apps/*/click']);
         // New makers who click "Submit" should land on sign-up, not "Welcome back".

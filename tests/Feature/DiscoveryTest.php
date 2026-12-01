@@ -36,6 +36,20 @@ class DiscoveryTest extends TestCase
         $this->get('/discover?sort=bogus')->assertRedirect();
     }
 
+    public function test_discover_sidebar_lists_categories_with_live_counts_and_keeps_filters(): void
+    {
+        $this->make('InvoiceFlow', 'Finance');
+        $this->make('Hidden', 'Finance', ['status' => 'pending']);
+        Category::create(['name' => 'Empty Corner', 'slug' => 'empty-corner']);
+
+        $this->get('/discover?pricing=freemium')
+            ->assertOk()
+            ->assertSeeInOrder(['Finance', '1'])
+            ->assertSee(route('discover', ['pricing' => 'freemium', 'category' => 'finance']))
+            ->assertDontSee('category=empty-corner')
+            ->assertSee('From the blog');
+    }
+
     public function test_alternatives_page_lists_same_category_and_skips_thin_pages(): void
     {
         $a = $this->make('Alpha', 'Analytics');
