@@ -34,7 +34,7 @@
                             <span class="block truncate font-semibold">{{ $product->name }}</span>
                             <span class="meta flex flex-wrap">
                                 <span class="font-medium text-ink">{{ $product->statusLabel() }}</span>
-                                <span>{{ config("rankedlaunch.plans.{$product->plan}.name") }}</span>
+                                @if ($product->isPro())<x-pro-badge />@else<span>{{ config("rankedlaunch.plans.{$product->plan}.name") }}</span>@endif
                                 <span>{{ $product->launch_date?->format('M j, Y') ?? 'No date' }}</span>
                                 <span>{{ $product->votes_count }} votes</span>
                                 <span class="truncate">{{ $product->user?->email }}</span>

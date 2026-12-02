@@ -64,6 +64,7 @@ return [
                 'Pinned at the top of your category for 7 days',
                 'Shown first in Discover for 7 days',
                 '“Featured” label next to your launch',
+                'Pro badge on your launch and maker profile, for good',
                 'Priority review, usually same day',
             ],
         ],

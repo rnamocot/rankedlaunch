@@ -120,12 +120,12 @@ class Product extends Model
      * the other featured apps every 10 minutes in a fixed order, so over a day
      * every Pro launch gets the same share of views (random picks can't promise that).
      */
-    public static function featuredRotation(?int $count = null, ?Carbon $now = null): Collection
+    public static function featuredRotation(?int $count = null, ?Carbon $now = null, ?Collection $pool = null): Collection
     {
         $count ??= config('rankedlaunch.featured_on_homepage', 3);
         $now ??= now();
 
-        $pool = static::featured()->with('category')->orderByDesc('launch_date')->orderBy('id')->get();
+        $pool ??= static::featuredPool();
         [$launchDay, $others] = $pool->partition(fn (Product $p) => $p->launch_date->isSameDay($now));
 
         $rotate = function ($items, int $slots) use ($now) {
@@ -142,6 +142,16 @@ class Product extends Model
         $first = $rotate($launchDay, $count);
 
         return $first->concat($rotate($others, $count - $first->count()))->values();
+    }
+
+    /**
+     * Every app in the Featured rotation, loaded once so a page can rotate it several ways.
+     *
+     * @return Collection<int, Product>
+     */
+    public static function featuredPool(): Collection
+    {
+        return static::featured()->with('category')->orderByDesc('launch_date')->orderBy('id')->get();
     }
 
     /** Total Pro launches currently in the Featured rotation. */
@@ -222,6 +232,21 @@ class Product extends Model
     public function sourceLabel(): ?string
     {
         return $this->source ? (self::SOURCES[$this->source] ?? ucfirst($this->source)) : null;
+    }
+
+    /** A launch on the paid Pro plan. Shows the Pro badge for good, unlike the 7-day feature. */
+    public function isPro(): bool
+    {
+        return $this->plan === 'pro' && ! $this->isListing();
+    }
+
+    /**
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    public function scopePro(Builder $query): Builder
+    {
+        return $query->where('plan', 'pro')->whereNull('source');
     }
 
     public function isFeatured(): bool

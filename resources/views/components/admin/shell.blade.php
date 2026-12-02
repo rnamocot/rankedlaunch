@@ -6,6 +6,7 @@
         ['Analytics', 'admin.analytics', 'eye', null],
         ['Products', 'admin.products.*', 'grid', $badges['products'], 'admin.products.index', 'waiting for review'],
         ['Users', 'admin.users.*', 'users', $badges['users'], 'admin.users.index', 'new sign-ups'],
+        ['Pro customers', 'admin.pro', 'trophy', null],
         ['Payments', 'admin.payments*', 'medal', $badges['payments'], 'admin.payments', 'new payments'],
         ['Votes', 'admin.votes', 'chevron-up', null],
         ['Subscribers', 'admin.subscribers*', 'send', $badges['subscribers'], 'admin.subscribers.index', 'new subscribers'],

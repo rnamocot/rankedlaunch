@@ -95,6 +95,33 @@
                     <x-admin.bar-chart title="Visits to your sites" :series="$series['clicks']" />
                 </div>
 
+                {{-- Upgrade callout: shown while any booked or live launch is still on Free --}}
+                @php
+                    $upgradable = $paymentsAvailable
+                        ? $products->first(fn ($p) => $p->plan === 'free' && ! $p->isListing() && in_array($p->status, ['pending', 'approved']))
+                        : null;
+                @endphp
+                @if ($upgradable)
+                    <section class="card featured-spot relative mt-10 flex flex-col gap-4 overflow-visible p-5 pt-8 sm:flex-row sm:items-center" data-reveal>
+                        <span class="featured-ribbon">Pro</span>
+                        <div class="flex-1">
+                            <p class="font-semibold">Upgrade {{ $upgradable->name }} to Pro</p>
+                            <p class="mt-0.5 text-sm text-ink-2">
+                                Dofollow backlink for good, the Pro badge, and 7 days featured on the homepage banner, your category and Discover.
+                                @if ($pricing->promoActive())
+                                    <span class="font-medium text-ink">{{ \App\Services\Pricing::dollars($pricing->priceFor('pro')) }} instead of {{ \App\Services\Pricing::dollars($pricing->regularPrice('pro')) }}, {{ $pricing->promoRemaining() }} launch-offer spots left.</span>
+                                @else
+                                    One-time {{ \App\Services\Pricing::dollars($pricing->priceFor('pro')) }}.
+                                @endif
+                            </p>
+                        </div>
+                        <form method="POST" action="{{ route('launch.upgrade', $upgradable) }}" class="shrink-0">
+                            @csrf
+                            <button class="btn btn-primary w-full">Upgrade to Pro</button>
+                        </form>
+                    </section>
+                @endif
+
                 {{-- Launches table --}}
                 <section id="launches" class="mt-10 scroll-mt-24" data-reveal>
                     <h2 class="group-header">
@@ -151,8 +178,11 @@
                                                 <div class="flex justify-end gap-1.5">
                                                     @if (in_array($product->status, ['draft', 'awaiting_payment']))
                                                         <a href="{{ route('submit.plan', $product) }}" class="btn btn-primary btn-sm">Finish</a>
-                                                    @elseif ($paymentsAvailable && in_array($product->status, ['pending', 'approved']) && $product->plan === 'free' && ! $live)
-                                                        <a href="{{ route('submit.plan', $product) }}" class="btn btn-secondary btn-sm">Upgrade</a>
+                                                    @elseif ($paymentsAvailable && in_array($product->status, ['pending', 'approved']) && $product->plan === 'free' && ! $product->isListing())
+                                                        <form method="POST" action="{{ route('launch.upgrade', $product) }}">
+                                                            @csrf
+                                                            <button class="btn btn-primary btn-sm whitespace-nowrap">Upgrade to Pro</button>
+                                                        </form>
                                                     @endif
                                                     @if ($canMove)
                                                         <a href="{{ route('launch.date', $product) }}" class="btn btn-outline btn-sm" title="Change launch date" aria-label="Change launch date"><x-icon name="calendar" :size="15" /></a>

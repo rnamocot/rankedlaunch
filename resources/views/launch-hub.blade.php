@@ -124,12 +124,12 @@
             @endif
 
             {{-- Upgrade: backlink and visibility (dates are free on every plan) --}}
-            @if ($paymentsAvailable && $isFree && in_array($status, ['pending', 'approved']) && ! $dayOver)
+            @if ($paymentsAvailable && $isFree && ! $product->isListing() && in_array($status, ['pending', 'approved']))
                 <section class="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
                     <div class="flex-1">
                         <p class="font-semibold">Make this launch help your SEO</p>
                         <p class="mt-0.5 text-sm text-ink-2">
-                            Pro turns your link into a dofollow backlink for good, and features you on the homepage, your category and Discover for 7 days.
+                            Pro turns your link into a dofollow backlink for good, adds the Pro badge to your launch and profile, and features you on the homepage banner, your category and Discover for 7 days{{ $dayOver ? ' starting today' : '' }}.
                             @if ($pricing->promoActive())
                                 <span class="font-medium text-ink">{{ \App\Services\Pricing::dollars($pricing->priceFor('pro')) }} instead of {{ \App\Services\Pricing::dollars($pricing->regularPrice('pro')) }}, {{ $pricing->promoRemaining() }} launch-offer spots left.</span>
                             @else
@@ -137,7 +137,10 @@
                             @endif
                         </p>
                     </div>
-                    <a href="{{ route('submit.plan', $product) }}" class="btn btn-primary shrink-0">Upgrade</a>
+                    <form method="POST" action="{{ route('launch.upgrade', $product) }}" class="shrink-0">
+                        @csrf
+                        <button class="btn btn-primary w-full">Upgrade to Pro</button>
+                    </form>
                 </section>
             @endif
 

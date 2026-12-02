@@ -13,18 +13,6 @@
         mb_strlen($title) + 15 <= 60 => "$title · RankedLaunch",
         default => $title,
     };
-    $nav = [
-        ['Today', route('home'), request()->routeIs('home')],
-        ['Upcoming', route('upcoming'), request()->routeIs('upcoming')],
-        ['Discover', route('discover'), request()->routeIs('discover', 'alternatives', 'category')],
-        ['Rankings', route('rankings'), request()->routeIs('rankings')],
-        ['Makers', route('leaderboard'), request()->routeIs('leaderboard')],
-        ['Launch', route('launch'), request()->routeIs('launch')],
-        ['Blog', route('blog.index'), request()->routeIs('blog.*')],
-    ];
-    if ($paymentsAvailable) {
-        $nav[] = ['Pricing', route('pricing'), request()->routeIs('pricing')];
-    }
     $me = auth()->user();
     $unreadCount = $me ? $me->unreadNotifications()->count() : 0;
     $recentNotifications = $me ? $me->notifications()->limit(6)->get() : collect();
@@ -34,6 +22,45 @@
         ->groupBy(fn ($c) => $c->group ?: 'More')
         ->map(fn ($items) => $items->map(fn ($c) => ['name' => $c->name, 'url' => route('category', $c->slug)])->all())
         ->all());
+
+    // Header menus: each has links (icon, title, one-line description) and an optional row of quick links.
+    $menus = [
+        [
+            'label' => 'Launches',
+            'active' => request()->routeIs('home', 'home.day', 'upcoming', 'rankings', 'leaderboard'),
+            'links' => [
+                ['Today', route('home'), 'flame', 'Today’s ranked launch board'],
+                ['Upcoming', route('upcoming'), 'calendar', 'Launches coming up. Get a reminder'],
+                ['Rankings', route('rankings'), 'trophy', 'Top launches of the week, month and year'],
+                ['Makers', route('leaderboard'), 'users', 'The most upvoted makers'],
+            ],
+            'quick' => [
+                ['This week', route('rankings', 'week')],
+                ['This month', route('rankings', 'month')],
+                ['All time', route('rankings', 'all-time')],
+            ],
+        ],
+        [
+            'label' => 'Discover',
+            'active' => request()->routeIs('discover', 'alternatives', 'category'),
+            'links' => [
+                ['All apps', route('discover'), 'grid', 'Browse every launch and listing'],
+            ],
+            'categories' => collect($footerCategories)->flatten(1)->take(12)->all(),
+        ],
+        [
+            'label' => 'Resources',
+            'active' => request()->routeIs('blog.*', 'how-it-works', 'launch', 'about'),
+            'links' => [
+                ['Blog', route('blog.index'), 'message', 'Launch and growth guides for makers'],
+                ['How it works', route('how-it-works'), 'chart', 'Voting, rankings and awards explained'],
+                ['Why launch here', route('launch'), 'send', 'What a launch on RankedLaunch gets you'],
+            ],
+            'quick' => collect(['Launch', 'Growth', 'Marketing', 'Product'])
+                ->map(fn ($topic) => [$topic, route('blog.index', ['topic' => $topic])])->all(),
+        ],
+    ];
+    $pricingLink = $paymentsAvailable ? ['Pricing', route('pricing'), request()->routeIs('pricing')] : null;
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -86,11 +113,52 @@
                 <x-logo />
             </a>
 
-            <nav class="hidden items-center gap-0.5 xl:flex">
-                @foreach ($nav as [$label, $href, $active])
-                    <a href="{{ $href }}" @if($active) aria-current="page" @endif
-                       class="whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-medium {{ $active ? 'text-ink' : 'text-ink-2 hover:text-ink' }}">{{ $label }}</a>
+            {{-- Desktop menus: open on hover, focus or click (see [data-nav-menu] in app.js and .nav-menu in app.css) --}}
+            <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Main">
+                @foreach ($menus as $menu)
+                    <div class="nav-menu" data-nav-menu>
+                        <button type="button" class="nav-trigger {{ $menu['active'] ? 'is-active' : '' }}" aria-expanded="false" aria-haspopup="true">
+                            {{ $menu['label'] }}
+                            <x-icon name="chevron-up" :size="13" :stroke="2.25" class="nav-chevron" />
+                        </button>
+                        <div class="nav-panel {{ isset($menu['categories']) ? 'nav-panel-wide' : '' }}">
+                            <div class="nav-panel-inner">
+                                <div class="grid gap-0.5">
+                                    @foreach ($menu['links'] as [$label, $href, $icon, $hint])
+                                        <a href="{{ $href }}" class="nav-item">
+                                            <span class="nav-item-icon"><x-icon :name="$icon" :size="17" /></span>
+                                            <span class="min-w-0">
+                                                <span class="block text-sm font-semibold text-ink">{{ $label }}</span>
+                                                <span class="block text-xs leading-snug text-ink-2">{{ $hint }}</span>
+                                            </span>
+                                        </a>
+                                    @endforeach
+                                </div>
+                                @if (! empty($menu['categories']))
+                                    <div class="mt-2 border-t border-line px-3 pt-3">
+                                        <p class="text-[0.6875rem] font-semibold uppercase tracking-wide text-ink-3">Categories</p>
+                                        <div class="mt-2 grid grid-cols-3 gap-x-4 gap-y-1">
+                                            @foreach ($menu['categories'] as $category)
+                                                <a href="{{ $category['url'] }}" class="truncate py-1 text-sm text-ink-2 hover:text-ink">{{ $category['name'] }}</a>
+                                            @endforeach
+                                        </div>
+                                        <a href="{{ route('discover') }}" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline">All categories <x-icon name="arrow-right" :size="12" :stroke="2.25" /></a>
+                                    </div>
+                                @endif
+                                @if (! empty($menu['quick']))
+                                    <div class="mt-2 flex flex-wrap gap-1.5 border-t border-line px-3 pt-3">
+                                        @foreach ($menu['quick'] as [$label, $href])
+                                            <a href="{{ $href }}" class="rounded-full bg-fill px-2.5 py-1 text-xs font-medium text-ink-2 hover:text-ink">{{ $label }}</a>
+                                        @endforeach
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    </div>
                 @endforeach
+                @if ($pricingLink)
+                    <a href="{{ $pricingLink[1] }}" @if ($pricingLink[2]) aria-current="page" @endif class="nav-trigger {{ $pricingLink[2] ? 'is-active' : '' }}">{{ $pricingLink[0] }}</a>
+                @endif
             </nav>
 
             <div class="col-start-3 flex items-center justify-end gap-3">
@@ -128,22 +196,42 @@
                     <a href="{{ route('login') }}" class="hidden whitespace-nowrap text-sm font-medium text-ink hover:text-ink-2 sm:inline">Sign in</a>
                 @endauth
                 <a href="{{ route('submit') }}" class="btn btn-primary btn-sm hidden sm:inline-flex">Launch your product</a>
-                <button type="button" class="grid size-9 place-items-center rounded-full text-ink xl:hidden" data-menu-toggle="mobile-menu" aria-expanded="false" aria-label="Menu">
+                <button type="button" class="grid size-9 place-items-center rounded-full text-ink lg:hidden" data-menu-toggle="mobile-menu" aria-expanded="false" aria-label="Menu">
                     <x-icon name="menu" :size="20" />
                 </button>
             </div>
         </div>
 
-        <div id="mobile-menu" hidden class="border-t border-line px-4 pb-4 xl:hidden">
+        <div id="mobile-menu" hidden class="max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-t border-line px-4 pb-4 lg:hidden">
             <form method="GET" action="{{ route('discover') }}" class="relative pt-4" role="search">
                 <x-icon name="search" :size="16" class="pointer-events-none absolute top-[1.625rem] left-3.5 text-ink-2" />
                 <label for="mobile-search" class="sr-only">Search tools</label>
                 <input id="mobile-search" name="q" placeholder="Search tools" class="input !h-10 !pl-10">
             </form>
-            <nav class="flex flex-col py-2">
-                @foreach ($nav as [$label, $href, $active])
-                    <a href="{{ $href }}" class="py-2.5 text-[0.9375rem] font-medium {{ $active ? 'text-ink' : 'text-ink-2' }}">{{ $label }}</a>
+            <nav class="flex flex-col py-2" aria-label="Main">
+                @foreach ($menus as $menu)
+                    <details class="mobile-section border-b border-line" @if ($menu['active']) open @endif>
+                        <summary class="flex cursor-pointer list-none items-center justify-between py-3 text-[0.9375rem] font-semibold">
+                            {{ $menu['label'] }}
+                            <x-icon name="chevron-up" :size="15" :stroke="2.25" class="mobile-chevron text-ink-3" />
+                        </summary>
+                        <div class="grid gap-0.5 pb-3">
+                            @foreach ($menu['links'] as [$label, $href, $icon])
+                                <a href="{{ $href }}" class="flex items-center gap-3 rounded-xl px-1 py-2 text-[0.9375rem] font-medium text-ink-2">
+                                    <span class="nav-item-icon !size-8"><x-icon :name="$icon" :size="15" /></span>{{ $label }}
+                                </a>
+                            @endforeach
+                            @foreach (array_merge($menu['quick'] ?? [], array_map(fn ($c) => [$c['name'], $c['url']], array_slice($menu['categories'] ?? [], 0, 8))) as [$label, $href])
+                                @if ($loop->first)<div class="mt-1 flex flex-wrap gap-1.5 px-1">@endif
+                                <a href="{{ $href }}" class="rounded-full bg-fill px-2.5 py-1 text-xs font-medium text-ink-2">{{ $label }}</a>
+                                @if ($loop->last)</div>@endif
+                            @endforeach
+                        </div>
+                    </details>
                 @endforeach
+                @if ($pricingLink)
+                    <a href="{{ $pricingLink[1] }}" class="border-b border-line py-3 text-[0.9375rem] font-semibold">{{ $pricingLink[0] }}</a>
+                @endif
                 @auth
                     <a href="{{ route('dashboard') }}" class="py-2.5 text-[0.9375rem] font-medium text-ink-2">Dashboard</a>
                     <a href="{{ route('notifications') }}" class="py-2.5 text-[0.9375rem] font-medium text-ink-2">Notifications @if ($unreadCount)<span class="tabular-nums text-[var(--accent)]">{{ $unreadCount }}</span>@endif</a>

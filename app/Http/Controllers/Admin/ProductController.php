@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\MakerMailer;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -120,6 +121,16 @@ class ProductController extends Controller
         ActivityLog::record('moderation', $product->isFeatured() ? "{$product->name} featured for 7 days" : "{$product->name} unfeatured", $product, $request->user());
 
         return back()->with('status', $product->isFeatured() ? "{$product->name} featured for 7 days." : "{$product->name} unfeatured.");
+    }
+
+    /** Add 7 featured days, counted from the current end date (or from now if it already ended). */
+    public function extendFeature(Request $request, Product $product): RedirectResponse
+    {
+        $from = $product->isFeatured() ? $product->featured_until : now();
+        $product->update(['featured_until' => $from->copy()->addDays(7)]);
+        ActivityLog::record('moderation', "{$product->name} featured until {$product->featured_until->format('M j')}", $product, $request->user());
+
+        return back()->with('status', "{$product->name} is featured until {$product->featured_until->format('M j, Y')}.");
     }
 
     /** Recalculate votes_count from the votes table (after removing fake votes). */

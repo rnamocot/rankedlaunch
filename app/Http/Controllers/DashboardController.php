@@ -6,9 +6,11 @@ use App\Models\ActivityLog;
 use App\Models\Product;
 use App\Models\Vote;
 use App\Services\LaunchScheduler;
+use App\Services\Pricing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class DashboardController extends Controller
 {
@@ -70,6 +72,7 @@ class DashboardController extends Controller
             'upvoted' => Vote::with('product.category')->where('user_id', $user->id)->latest()->limit(6)->get()
                 ->pluck('product')->filter(),
             'justPaid' => $request->query('paid'),
+            'pricing' => app(Pricing::class),
         ]);
     }
 
@@ -82,10 +85,10 @@ class DashboardController extends Controller
         $name = $product->name;
         $wasDraft = $product->status === 'draft';
         if ($product->logo && ! str_starts_with($product->logo, 'http')) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($product->logo);
+            Storage::disk('public')->delete($product->logo);
         }
         $local = array_filter($product->screenshots ?? [], fn ($s) => ! str_starts_with($s, 'http'));
-        \Illuminate\Support\Facades\Storage::disk('public')->delete($local);
+        Storage::disk('public')->delete($local);
 
         ActivityLog::record('moderation', "{$request->user()->name} deleted their listing {$name}", user: $request->user());
         $product->delete();

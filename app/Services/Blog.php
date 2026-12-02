@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Cache;
  */
 class Blog
 {
+    /** @var array<string, int>|null "slug:mtime" => minutes, loaded from cache once per request */
+    private ?array $readingMinutes = null;
+
     /** Topic of each post, for the blog index filter. Posts not listed fall under "Guides". */
     public const TOPICS = [
         'product-hunt-alternatives' => 'Launch',
@@ -376,10 +379,17 @@ class Blog
     public function readingMinutes(array $post): int
     {
         $path = resource_path('views/blog/posts/'.$post['slug'].'.blade.php');
+        $key = $post['slug'].':'.@filemtime($path);
 
-        return Cache::rememberForever('blog-minutes:'.$post['slug'].':'.@filemtime($path), fn () => max(1, (int) round(
-            str_word_count(strip_tags(view($post['view'])->render())) / 230
-        )));
+        // One cache read per request for every post, instead of one per post.
+        $this->readingMinutes ??= Cache::get('blog-minutes', []);
+
+        if (! isset($this->readingMinutes[$key])) {
+            $this->readingMinutes[$key] = max(1, (int) round(str_word_count(strip_tags(view($post['view'])->render())) / 230));
+            Cache::forever('blog-minutes', $this->readingMinutes);
+        }
+
+        return $this->readingMinutes[$key];
     }
 
     /**

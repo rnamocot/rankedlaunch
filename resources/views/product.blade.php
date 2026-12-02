@@ -62,6 +62,9 @@
                 <h1 class="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2.125rem]">{{ $product->name }}</h1>
                 <p class="mt-1 text-[1.0625rem] text-ink-2">{{ $product->tagline }}</p>
                 <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                    @if ($product->isPro())
+                        <x-pro-badge size="md" />
+                    @endif
                     @if ($award)
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-on-ink"><x-icon name="medal" :size="14" class="text-[var(--accent)]" />{{ $award['label'] }}</span>
                     @elseif ($isToday && $dailyRank)

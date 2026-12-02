@@ -94,6 +94,38 @@ document.addEventListener('click', (event) => {
     toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
 });
 
+// Header menus: hover/focus open them in CSS; click toggles for touch, Escape and outside clicks close.
+const navMenus = [...document.querySelectorAll('[data-nav-menu]')];
+const setNavMenu = (menu, open) => {
+    menu.classList.toggle('is-open', open);
+    menu.classList.toggle('is-dismissed', !open && menu.matches(':hover, :focus-within'));
+    menu.querySelector('.nav-trigger').setAttribute('aria-expanded', open ? 'true' : 'false');
+};
+navMenus.forEach((menu) => {
+    menu.querySelector('.nav-trigger').addEventListener('click', () => {
+        const open = !menu.classList.contains('is-open');
+        navMenus.forEach((other) => other !== menu && setNavMenu(other, false));
+        setNavMenu(menu, open);
+    });
+    menu.addEventListener('mouseenter', () => menu.classList.remove('is-dismissed'));
+    menu.addEventListener('mouseleave', () => {
+        menu.classList.remove('is-dismissed');
+        if (menu.classList.contains('is-open')) setNavMenu(menu, false);
+    });
+});
+document.addEventListener('click', (event) => {
+    navMenus.forEach((menu) => !menu.contains(event.target) && menu.classList.contains('is-open') && setNavMenu(menu, false));
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    navMenus.forEach((menu) => {
+        if (menu.classList.contains('is-open') || menu.matches(':focus-within')) {
+            setNavMenu(menu, false);
+            menu.classList.add('is-dismissed');
+        }
+    });
+});
+
 // Go-live step: "list it now" or a date (free for every plan); full days depend on the plan.
 document.querySelectorAll('[data-plan-form]').forEach((form) => {
     const dates = JSON.parse(form.dataset.dates || '{}');

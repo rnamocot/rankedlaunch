@@ -10,6 +10,7 @@ use App\Services\LaunchScheduler;
 use App\Services\MakerMailer;
 use App\Services\Payments;
 use App\Services\Pricing;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -45,7 +46,7 @@ class SubmitController extends Controller
         $product->status = 'draft';
         $this->storeFiles($request, $product);
         $product->save();
-        \App\Models\ActivityLog::record('submission', "{$product->name} was submitted", $product);
+        ActivityLog::record('submission', "{$product->name} was submitted", $product);
 
         return redirect()->route('submit.plan', $product);
     }
@@ -143,15 +144,44 @@ class SubmitController extends Controller
         }
         $product->save();
 
+        return $this->startCheckout($request, $product, $data['plan'], $payments, $pricing);
+    }
+
+    /**
+     * Upgrade a Free launch that's already booked or live to Pro. Keeps its launch date;
+     * the featured week starts on launch day, or today if it already launched.
+     */
+    public function upgrade(Request $request, Product $product, LaunchScheduler $scheduler, Payments $payments, Pricing $pricing): RedirectResponse
+    {
+        $this->authorizeOwner($request, $product);
+        abort_unless($product->plan === 'free' && ! $product->isListing() && in_array($product->status, ['pending', 'approved']), 403);
+
+        if (! $payments->available()) {
+            return back()->withErrors(['plan' => 'Pro is coming soon.']);
+        }
+
+        $launchDate = $product->launch_date ?? today();
+
+        if ($launchDate->isFuture() && ! $scheduler->available($launchDate, 'pro', $product)) {
+            return back()->withErrors(['plan' => 'Pro spots for your launch day are taken. Change your launch date, then upgrade.']);
+        }
+
+        $product->update(['requested_plan' => 'pro', 'requested_launch_date' => $launchDate]);
+
+        return $this->startCheckout($request, $product, 'pro', $payments, $pricing);
+    }
+
+    private function startCheckout(Request $request, Product $product, string $plan, Payments $payments, Pricing $pricing): RedirectResponse
+    {
         $gateway = $payments->gateway();
 
         $payment = Payment::create([
             'user_id' => $request->user()->id,
             'product_id' => $product->id,
             'provider' => $gateway->name(),
-            'plan' => $data['plan'],
-            'amount' => $pricing->priceFor($data['plan']),
-            'is_promo' => $pricing->isPromoPlan($data['plan']),
+            'plan' => $plan,
+            'amount' => $pricing->priceFor($plan),
+            'is_promo' => $pricing->isPromoPlan($plan),
             'status' => 'pending',
         ]);
 

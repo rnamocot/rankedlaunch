@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\ProCustomerController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SubscriberController;
 use App\Http\Controllers\Admin\SystemController;
@@ -116,6 +117,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/dashboard/{product}', [DashboardController::class, 'destroy'])->name('launch.destroy');
     Route::get('/dashboard/{product}/date', [DashboardController::class, 'reschedule'])->name('launch.date');
     Route::post('/dashboard/{product}/date', [DashboardController::class, 'updateDate'])->middleware('throttle:10,1')->name('launch.reschedule');
+    Route::post('/dashboard/{product}/upgrade', [SubmitController::class, 'upgrade'])->middleware('throttle:10,1')->name('launch.upgrade');
 
     Route::get('/account', [AccountController::class, 'edit'])->name('account');
     Route::put('/account', [AccountController::class, 'update'])->name('account.update');
@@ -154,6 +156,8 @@ Route::middleware(['auth', 'admin', 'admin.seen'])->prefix('admin')->name('admin
     Route::post('/products/{product}/approve', [App\Http\Controllers\Admin\ProductController::class, 'approve'])->name('approve');
     Route::post('/products/{product}/reject', [App\Http\Controllers\Admin\ProductController::class, 'reject'])->name('reject');
     Route::post('/products/{product}/feature', [App\Http\Controllers\Admin\ProductController::class, 'feature'])->name('feature');
+    Route::post('/products/{product}/extend-feature', [App\Http\Controllers\Admin\ProductController::class, 'extendFeature'])->name('feature.extend');
+    Route::get('/pro', ProCustomerController::class)->name('pro');
     Route::post('/products/{product}/recount', [App\Http\Controllers\Admin\ProductController::class, 'recount'])->name('products.recount');
     Route::post('/products/{product}/email', [App\Http\Controllers\Admin\ProductController::class, 'email'])->name('products.email');
     Route::post('/products/{product}/transfer', [App\Http\Controllers\Admin\ProductController::class, 'transfer'])->name('products.transfer');

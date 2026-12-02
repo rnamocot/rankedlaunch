@@ -11,7 +11,7 @@
     </x-slot:head>
     @php
         $faces = $today->concat($week)->unique('id')->take(4);
-        $spot = $spotlight['product'] ?? null;
+        $spots = $spotlight['products'] ?? collect();
     @endphp
 
     {{-- App Store "Today" header: small date, large title --}}
@@ -74,55 +74,75 @@
             </div>
         </article>
 
-        {{-- Spotlight: a featured Pro launch, else today's #1 --}}
-        @if ($spot)
-            @php
-                $isFeaturedSpot = $spotlight['accent'];
-                $spotRank = $spot->dailyRank();
-            @endphp
-            {{-- Logo on a "stage" with slowly orbiting rings; featured adds a warm glow and border light (.spotlight in app.css) --}}
-            <article class="story-card spotlight group relative isolate flex min-h-[28rem] flex-col {{ $isFeaturedSpot ? 'spotlight-featured' : '' }}" data-reveal>
+        {{-- Spotlight: up to 3 featured Pro launches slide through (ribbon, dots, auto every 6s); else today's #1 --}}
+        @if ($spots->isNotEmpty())
+            @php($isFeaturedSpot = $spotlight['accent'])
+            {{-- Logo on a "stage" with slowly orbiting rings; featured adds a warm glow, border light and the ribbon (.spotlight in app.css) --}}
+            <article class="story-card spotlight group relative isolate flex min-h-[28rem] flex-col {{ $isFeaturedSpot ? 'spotlight-featured' : '' }}" data-reveal
+                     @if ($isFeaturedSpot) data-featured-spot aria-roledescription="carousel" aria-label="Featured apps" @endif>
                 @if ($isFeaturedSpot)
                     <span class="featured-glow" aria-hidden="true"><span></span></span>
+                    <span class="featured-ribbon spotlight-ribbon">Featured</span>
                 @else
-                    <div class="story-art" aria-hidden="true"><img src="{{ $spot->logoUrl() }}" alt=""></div>
+                    <div class="story-art" aria-hidden="true"><img src="{{ $spots->first()->logoUrl() }}" alt=""></div>
                 @endif
-                <a href="{{ route('product', $spot) }}" class="absolute inset-0 z-10" aria-label="{{ $spot->name }}"></a>
 
-                <div class="flex items-center justify-between gap-3 px-6 pt-6 sm:px-7">
-                    @if ($isFeaturedSpot)
-                        <span class="spotlight-badge"><x-icon name="flame" :size="12" :stroke="2.25" class="spotlight-flame" /> Featured launch</span>
-                    @else
-                        <p class="story-eyebrow">#1 launch of the day</p>
-                    @endif
-                    @if ($spotRank)
-                        <span class="text-xs font-semibold tabular-nums text-ink-2">#{{ $spotRank }} today</span>
-                    @endif
-                </div>
+                @foreach ($spots as $i => $spot)
+                    @php($spotRank = $spot->dailyRank())
+                    <div class="relative flex flex-1 flex-col" data-slide @if ($i > 0) hidden @endif
+                         @if ($isFeaturedSpot) aria-roledescription="slide" aria-label="{{ $i + 1 }} of {{ $spots->count() }}" @endif>
+                        <a href="{{ route('product', $spot) }}" class="absolute inset-0 z-10" aria-label="{{ $spot->name }}"></a>
 
-                <div class="spotlight-stage" aria-hidden="true">
-                    <span class="spotlight-ring spotlight-ring-outer"></span>
-                    <span class="spotlight-ring spotlight-ring-orbit"><span class="spotlight-orbiter"></span></span>
-                    <span class="spotlight-ring spotlight-ring-inner"></span>
-                    <span class="app-icon spotlight-logo size-24"><img src="{{ $spot->logoUrl() }}" alt="" width="96" height="96"></span>
-                </div>
+                        <div class="flex items-center justify-between gap-3 px-6 pt-6 sm:px-7 {{ $isFeaturedSpot ? 'justify-end' : '' }}">
+                            @unless ($isFeaturedSpot)
+                                <p class="story-eyebrow">#1 launch of the day</p>
+                            @endunless
+                            @if ($spotRank)
+                                <span class="text-xs font-semibold tabular-nums text-ink-2">#{{ $spotRank }} today</span>
+                            @endif
+                        </div>
 
-                <div class="px-6 text-center sm:px-7">
-                    <h2 class="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">{{ $spot->name }}</h2>
-                    <p class="mx-auto mt-1.5 line-clamp-2 max-w-xs text-[0.9375rem] leading-snug text-ink-2">{{ $spot->tagline }}</p>
-                    <p class="meta mt-3 flex justify-center">
-                        <span>{{ $spot->category?->name ?? 'New launch' }}</span>
-                        <span>{{ $spot->pricingLabel() }}</span>
-                    </p>
-                </div>
+                        <div class="spotlight-stage" aria-hidden="true">
+                            <span class="spotlight-ring spotlight-ring-outer"></span>
+                            <span class="spotlight-ring spotlight-ring-orbit"><span class="spotlight-orbiter"></span></span>
+                            <span class="spotlight-ring spotlight-ring-inner"></span>
+                            <span class="app-icon spotlight-logo size-24"><img src="{{ $spot->logoUrl() }}" alt="" width="96" height="96" @if ($i > 0) loading="lazy" @endif></span>
+                        </div>
 
-                <div class="story-footer relative z-20 mt-5">
-                    <a href="{{ $spot->outboundUrl() }}" target="_blank" rel="{{ $spot->linkRel() }}{{ $isFeaturedSpot ? ' sponsored' : '' }}" data-track-click="{{ route('click', $spot) }}"
-                       class="btn btn-primary btn-sm flex-1">
-                        Visit {{ $spot->name }} <x-icon name="arrow-up-right" :size="14" :stroke="2" />
-                    </a>
-                    <x-vote-button :product="$spot" :voted-ids="$votedIds" />
-                </div>
+                        <div class="px-6 text-center sm:px-7">
+                            <h2 class="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">{{ $spot->name }}</h2>
+                            <p class="mx-auto mt-1.5 line-clamp-2 max-w-xs text-[0.9375rem] leading-snug text-ink-2">{{ $spot->tagline }}</p>
+                            <p class="meta mt-3 flex justify-center">
+                                <span>{{ $spot->category?->name ?? 'New launch' }}</span>
+                                <span>{{ $spot->pricingLabel() }}</span>
+                            </p>
+                        </div>
+
+                        <div class="story-footer relative z-20 mt-5">
+                            <a href="{{ $spot->outboundUrl() }}" target="_blank" rel="{{ $spot->linkRel() }}{{ $isFeaturedSpot ? ' sponsored' : '' }}" data-track-click="{{ route('click', $spot) }}"
+                               class="btn btn-primary btn-sm flex-1">
+                                Visit {{ $spot->name }} <x-icon name="arrow-up-right" :size="14" :stroke="2" />
+                            </a>
+                            <x-vote-button :product="$spot" :voted-ids="$votedIds" />
+                        </div>
+                    </div>
+                @endforeach
+
+                @if ($spots->count() > 1)
+                    <div class="relative z-20 flex items-center gap-3 px-6 pb-4 sm:px-7">
+                        <span class="featured-progress !mt-0 flex-1" aria-hidden="true"><span data-progress></span></span>
+                        <div class="flex items-center gap-2 text-ink-3">
+                            <button type="button" data-prev class="grid size-6 place-items-center rounded-full hover:bg-fill hover:text-ink" aria-label="Previous featured app"><x-icon name="chevron-left" :size="14" :stroke="2.25" /></button>
+                            <span class="flex items-center gap-1.5">
+                                @foreach ($spots as $i => $spot)
+                                    <button type="button" data-dot aria-label="Show {{ $spot->name }}" aria-current="{{ $i === 0 ? 'true' : 'false' }}"
+                                            class="h-1.5 w-1.5 rounded-full bg-ink-3/50 transition-all duration-300 aria-[current=true]:w-4 aria-[current=true]:bg-accent"></button>
+                                @endforeach
+                            </span>
+                            <button type="button" data-next class="grid size-6 place-items-center rounded-full hover:bg-fill hover:text-ink" aria-label="Next featured app"><x-icon name="chevron-right" :size="14" :stroke="2.25" /></button>
+                        </div>
+                    </div>
+                @endif
             </article>
         @else
             <a href="{{ route('submit') }}" class="story-card group flex min-h-[28rem] flex-col justify-between p-6 sm:p-7" data-reveal>

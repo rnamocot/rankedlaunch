@@ -12,6 +12,9 @@
             <span class="min-w-0">
                 <span class="flex items-center gap-1.5">
                     <span class="truncate text-[0.9375rem] font-semibold tracking-[-0.015em] group-hover:underline group-hover:decoration-ink-3 group-hover:underline-offset-4">{{ $product->name }}</span>
+                    @if ($product->isPro())
+                        <x-pro-badge />
+                    @endif
                     @if ($pinned)
                         <x-icon name="pin" :size="14" class="text-ink-3" />
                     @endif

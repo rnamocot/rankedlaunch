@@ -33,10 +33,11 @@ class HomeController extends Controller
         $topMakers = LeaderboardController::topMakers(today()->startOfMonth(), 3);
 
         // Fair rotation, launch-day Pro apps first (see Product::featuredRotation).
-        $featured = Product::featuredRotation();
-        $featuredTotal = Product::featuredPoolSize();
+        $featuredPool = Product::featuredPool();
+        $featured = Product::featuredRotation(pool: $featuredPool);
+        $featuredTotal = $featuredPool->count();
         // Sidebar "Featured" card cycles through every featured app, in the same fair order.
-        $featuredSpot = Product::featuredRotation(max(1, min($featuredTotal, 10)));
+        $featuredSpot = Product::featuredRotation(max(1, min($featuredTotal, 10)), pool: $featuredPool);
 
         $week = Product::launchedBetween(today()->startOfWeek(), today())->with($with)->ranked()->limit(5)->get();
 
@@ -61,10 +62,11 @@ class HomeController extends Controller
 
         // Small live numbers beside the hero.
         // The app riding the hero graph: a featured Pro launch (fair rotation), else today's #1.
-        $spotlightProduct = Product::featuredRotation(1)->first();
-        $spotlight = $spotlightProduct
-            ? ['product' => $spotlightProduct, 'label' => 'Featured', 'accent' => true]
-            : ($today->first() ? ['product' => $today->first(), 'label' => '#1 today', 'accent' => false] : null);
+        // Up to 3 featured apps slide through the banner; with none, today's #1 takes it alone.
+        $spotlightProducts = Product::featuredRotation(3, pool: $featuredPool);
+        $spotlight = $spotlightProducts->isNotEmpty()
+            ? ['products' => $spotlightProducts, 'accent' => true]
+            : ($today->first() ? ['products' => collect([$today->first()]), 'accent' => false] : null);
 
         $visitors = app(VisitorTracker::class)->stats();
         $heroStats = [

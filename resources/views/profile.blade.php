@@ -22,7 +22,12 @@
                 <span class="grid size-20 place-items-center rounded-full bg-fill text-2xl font-semibold">{{ $maker->initials() }}</span>
             @endif
             <div class="min-w-0">
-                <h1 class="text-[2rem] font-bold leading-tight tracking-[-0.03em]">{{ $maker->name }}</h1>
+                <h1 class="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[2rem] font-bold leading-tight tracking-[-0.03em] sm:justify-start">
+                    {{ $maker->name }}
+                    @if ($launches->contains(fn ($launch) => $launch->isPro()))
+                        <x-pro-badge size="md" label="Pro maker" />
+                    @endif
+                </h1>
                 <p class="text-ink-2">{{ '@'.$maker->username }} · Maker since {{ $maker->created_at->format('M Y') }}</p>
                 @if ($maker->bio)<p class="mt-2 max-w-xl">{{ $maker->bio }}</p>@endif
                 <div class="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
