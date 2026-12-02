@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\EmailController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ProCustomerController;
@@ -193,6 +194,10 @@ Route::middleware(['auth', 'admin', 'admin.seen'])->prefix('admin')->name('admin
     Route::delete('/categories/{category:id}', [App\Http\Controllers\Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
 
     Route::get('/activity', ActivityController::class)->name('activity');
+
+    Route::get('/emails', [EmailController::class, 'index'])->name('emails');
+    Route::get('/emails/{product}/preview', [EmailController::class, 'preview'])->name('emails.preview');
+    Route::post('/emails/{product}/test', [EmailController::class, 'test'])->middleware('throttle:10,1')->name('emails.test');
 
     Route::get('/chat', [App\Http\Controllers\Admin\ChatController::class, 'index'])->name('chat');
     Route::delete('/chat/{message}', [App\Http\Controllers\Admin\ChatController::class, 'destroy'])->name('chat.destroy');

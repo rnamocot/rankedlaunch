@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Product;
+use App\Models\User;
 use App\Services\Payments;
 use App\Services\Pricing;
 use Illuminate\Bus\Queueable;
@@ -24,6 +25,9 @@ class LaunchEmail extends Mailable
     use Queueable, SerializesModels;
 
     public const TYPES = ['booked', 'approved', 'rejected', 'tomorrow', 'live', 'results', 'pro_offer'];
+
+    /** Set by forRecipient() for admin previews and test sends. */
+    public ?User $recipient = null;
 
     public function __construct(public Product $product, public string $type) {}
 
@@ -58,13 +62,26 @@ class LaunchEmail extends Mailable
         );
     }
 
+    /**
+     * Admin previews and test sends: unsubscribe links point at this user instead of the
+     * app's maker, so testing can never opt a real maker out.
+     */
+    public function forRecipient(User $recipient): static
+    {
+        $this->recipient = $recipient;
+
+        return $this;
+    }
+
     private function unsubscribeUrl(): ?string
     {
-        if (! in_array($this->type, self::PROMOTIONAL) || ! $this->product->user) {
+        $user = $this->recipient ?? $this->product->user;
+
+        if (! in_array($this->type, self::PROMOTIONAL) || ! $user) {
             return null;
         }
 
-        return URL::signedRoute('email.unsubscribe', ['user' => $this->product->user->id]);
+        return URL::signedRoute('email.unsubscribe', ['user' => $user->id]);
     }
 
     /** Subject and body copy for this email type. */

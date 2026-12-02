@@ -12,6 +12,7 @@
         ['Subscribers', 'admin.subscribers*', 'send', $badges['subscribers'], 'admin.subscribers.index', 'new subscribers'],
         ['Categories', 'admin.categories*', 'pin', null, 'admin.categories'],
         ['Chat', 'admin.chat*', 'send', $badges['chat'], 'admin.chat', 'new messages'],
+        ['Emails', 'admin.emails*', 'send', null, 'admin.emails'],
         ['Activity', 'admin.activity', 'clock', null],
         ['Settings', 'admin.settings*', 'code', null, 'admin.settings'],
         ['System', 'admin.system*', 'shield', null, 'admin.system'],

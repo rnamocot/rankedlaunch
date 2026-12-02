@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Admin\EmailController;
 use App\Mail\LaunchEmail;
 use App\Models\Category;
 use App\Models\Product;
@@ -78,5 +79,29 @@ class ProOfferEmailTest extends TestCase
         Mail::fake();
         $this->artisan('launches:send-emails')->assertSuccessful();
         Mail::assertNothingSent();
+    }
+
+    public function test_admin_can_preview_every_email_and_send_a_test_to_themselves(): void
+    {
+        $product = $this->launch('Preview App');
+        $admin = User::factory()->create(['email' => 'admin@example.com']);
+        $admin->forceFill(['is_admin' => true])->save();
+
+        $this->actingAs($admin)->get(route('admin.emails', ['type' => 'pro_offer', 'product' => $product->id]))
+            ->assertOk()->assertSee('Give Preview App a second launch week');
+
+        foreach (array_keys(EmailController::TYPES) as $type) {
+            $this->actingAs($admin)->get(route('admin.emails.preview', ['product' => $product, 'type' => $type]))->assertOk();
+        }
+
+        // Preview unsubscribe links point at the admin, never the maker.
+        $this->actingAs($admin)->get(route('admin.emails.preview', ['product' => $product, 'type' => 'pro_offer']))
+            ->assertSee('/email/unsubscribe/'.$admin->id, false)->assertDontSee('/email/unsubscribe/'.$product->user_id.'?', false);
+
+        Mail::fake();
+        $this->actingAs($admin)->post(route('admin.emails.test', $product), ['type' => 'live'])->assertSessionHasNoErrors();
+        Mail::assertSent(LaunchEmail::class, fn (LaunchEmail $mail) => $mail->hasTo('admin@example.com') && $mail->type === 'live');
+
+        $this->actingAs($product->user)->get(route('admin.emails'))->assertNotFound();
     }
 }
