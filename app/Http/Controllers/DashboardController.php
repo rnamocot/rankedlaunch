@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Product;
 use App\Models\Vote;
+use App\Services\LaunchAnalytics;
 use App\Services\LaunchScheduler;
 use App\Services\Pricing;
 use Illuminate\Http\Request;
@@ -110,6 +111,8 @@ class DashboardController extends Controller
             'daysUntilLaunch' => $product->launch_date ? (int) today()->diffInDays($product->launch_date, false) : null,
             'justPaid' => $request->boolean('paid'),
             'canReschedule' => $this->reschedulable($product),
+            // Pro launches get the full analytics panel; Free ones see a locked preview.
+            'analytics' => $product->isPro() ? app(LaunchAnalytics::class)->forProduct($product) : null,
         ]);
     }
 

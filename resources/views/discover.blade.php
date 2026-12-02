@@ -4,7 +4,7 @@
     $groups = $categories->where('products_count', '>', 0)->groupBy(fn ($c) => $c->group ?: 'Categories');
     // Filter links keep the other filters and reset to page 1; the default sort stays out of the URL.
     $filterUrl = fn (array $change) => route('discover', array_filter(
-        array_merge(\Illuminate\Support\Arr::only($filters, ['q', 'category', 'pricing', 'sort']), $change),
+        array_merge(\Illuminate\Support\Arr::only($filters, ['q', 'category', 'pricing', 'sort', 'pro']), $change),
         fn ($value, $key) => filled($value) && ! ($key === 'sort' && $value === 'top'),
         ARRAY_FILTER_USE_BOTH,
     ));
@@ -57,13 +57,13 @@
                         <h2 class="text-[1.375rem] font-bold tracking-[-0.025em]">{{ $activeCategory?->name ?? 'All tools' }}</h2>
                         <p class="mt-0.5 text-sm text-ink-2">
                             {{ number_format($products->total()) }} {{ Str::plural('tool', $products->total()) }}{{ $filters['q'] ? ' for “'.$filters['q'].'”' : '' }}
-                            @if (array_filter(\Illuminate\Support\Arr::only($filters, ['q', 'category', 'pricing'])))
+                            @if (array_filter(\Illuminate\Support\Arr::only($filters, ['q', 'category', 'pricing', 'pro'])))
                                 · <a href="{{ route('discover') }}" class="font-medium text-ink underline underline-offset-2">Clear filters</a>
                             @endif
                         </p>
                     </div>
                     <form method="GET" action="{{ route('discover') }}" class="w-full sm:max-w-sm" role="search">
-                        @foreach (\Illuminate\Support\Arr::only($filters, ['category', 'pricing']) as $key => $value)
+                        @foreach (\Illuminate\Support\Arr::only($filters, ['category', 'pricing', 'pro']) as $key => $value)
                             @if (filled($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
                         @endforeach
                         @if ($filters['sort'] !== 'top')<input type="hidden" name="sort" value="{{ $filters['sort'] }}">@endif
@@ -76,14 +76,23 @@
                     </form>
                 </div>
                 <div class="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                    <div class="flex flex-wrap items-center gap-2">
                     <nav class="segmented max-w-full overflow-x-auto" aria-label="Pricing">
                         <a href="{{ $filterUrl(['pricing' => null]) }}" @if(! ($filters['pricing'] ?? null)) aria-current="page" @endif>Any price</a>
                         @foreach (\App\Models\Product::PRICING_TYPES as $key => $label)
                             <a href="{{ $filterUrl(['pricing' => $key]) }}" @if(($filters['pricing'] ?? null) === $key) aria-current="page" @endif>{{ $label }}</a>
                         @endforeach
                     </nav>
+                    @if ($proCount)
+                        <a href="{{ $filterUrl(['pro' => $filters['pro'] ? null : '1']) }}" @if ($filters['pro']) aria-current="page" @endif
+                           class="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium ring-1 ring-line transition-colors {{ $filters['pro'] ? 'bg-ink text-on-ink ring-ink' : 'text-ink-2 hover:text-ink' }}">
+                            <svg viewBox="0 0 16 16" aria-hidden="true" class="pro-badge-seal !size-4"><path d="M8 .9l1.8 1.4 2.3-.2.6 2.2 2 1.2-.9 2.1.9 2.1-2 1.2-.6 2.2-2.3-.2L8 15.1l-1.8-1.4-2.3.2-.6-2.2-2-1.2.9-2.1-.9-2.1 2-1.2.6-2.2 2.3.2z"/><path d="M5.4 8.2l1.8 1.8 3.5-3.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Pro verified <span class="tabular-nums opacity-70">{{ $proCount }}</span>
+                        </a>
+                    @endif
+                    </div>
                     <form method="GET" action="{{ route('discover') }}" class="flex items-center gap-2">
-                        @foreach (\Illuminate\Support\Arr::only($filters, ['q', 'category', 'pricing']) as $key => $value)
+                        @foreach (\Illuminate\Support\Arr::only($filters, ['q', 'category', 'pricing', 'pro']) as $key => $value)
                             @if (filled($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
                         @endforeach
                         <label for="sort" class="text-xs text-ink-2">Sort</label>

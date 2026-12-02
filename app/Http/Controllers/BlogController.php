@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
 use App\Services\Blog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /** Guides for makers: launch platforms, launch day, first users, backlinks and marketing. */
@@ -41,6 +43,24 @@ class BlogController extends Controller
             'toc' => $toc,
             'readingMinutes' => $blog->readingMinutes($post),
             'related' => $blog->related($slug),
+            'proPicks' => self::proPicks(),
         ]);
+    }
+
+    /**
+     * Pro apps shown on blog posts (a Pro perk): featured ones first, then other Pro launches.
+     *
+     * @return Collection<int, Product>
+     */
+    public static function proPicks(int $count = 3): Collection
+    {
+        $picks = Product::featuredRotation($count);
+
+        if ($picks->count() < $count) {
+            $picks = $picks->concat(Product::live()->pro()->with('category')->whereNotIn('id', $picks->modelKeys())
+                ->latest('launch_date')->limit($count - $picks->count())->get());
+        }
+
+        return $picks->values();
     }
 }

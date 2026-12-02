@@ -23,7 +23,7 @@
                 @forelse ($payments as $pay)
                     <tr class="border-t border-line align-top">
                         <td class="px-4 py-3 whitespace-nowrap text-ink-2 tabular-nums">{{ $pay->created_at->format('M j, H:i') }}</td>
-                        <td class="px-4 py-3">@if($pay->product)<a href="{{ route('admin.products.edit', $pay->product) }}" class="font-medium hover:underline">{{ $pay->product->name }}</a>@else <span class="text-ink-2">Deleted</span> @endif</td>
+                        <td class="px-4 py-3">@if($pay->product)<a href="{{ route('admin.products.edit', $pay->product) }}" class="font-medium hover:underline">{{ $pay->product->name }}</a>@elseif ($pay->status === 'paid') <span class="font-medium">Pro credit</span> <span class="text-xs text-ink-2">not used yet</span> @else <span class="text-ink-2">No product</span> @endif</td>
                         <td class="px-4 py-3">@if($pay->user)<a href="{{ route('admin.users.show', $pay->user) }}" class="hover:underline">{{ $pay->user->email }}</a>@endif</td>
                         <td class="px-4 py-3">{{ config("rankedlaunch.plans.{$pay->plan}.name") }}{{ $pay->is_promo ? ' · offer' : '' }}</td>
                         <td class="px-4 py-3 text-right font-semibold tabular-nums">{{ \App\Services\Pricing::dollars($pay->amount) }}</td>

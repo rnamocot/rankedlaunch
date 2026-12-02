@@ -228,7 +228,7 @@
                         <span class="flex items-center gap-3">
                             <x-avatar :user="$product->user" class="size-11 text-sm" />
                             <span class="min-w-0 flex-1">
-                                <span class="block truncate font-semibold">{{ $product->user->name }}</span>
+                                <span class="flex items-center gap-1 truncate font-semibold">{{ $product->user->name }}@if ($product->user->isProMaker())<x-pro-badge icon-only class="!size-3.5" />@endif</span>
                                 <span class="block truncate text-xs text-ink-2">{{ '@'.$product->user->username }}</span>
                             </span>
                             <x-icon name="chevron-right" :size="16" class="text-ink-3" />

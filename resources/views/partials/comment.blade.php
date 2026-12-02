@@ -11,7 +11,7 @@
     <div class="min-w-0 flex-1">
         <p class="flex flex-wrap items-center gap-x-2 text-sm">
             @if ($author)
-                <a href="{{ $author->profileUrl() }}" class="font-semibold hover:underline">{{ $author->name }}</a>
+                <a href="{{ $author->profileUrl() }}" class="inline-flex items-center gap-1 font-semibold hover:underline">{{ $author->name }}@if ($author->isProMaker())<x-pro-badge icon-only class="!size-3.5" />@endif</a>
             @else
                 <span class="font-semibold">Deleted user</span>
             @endif

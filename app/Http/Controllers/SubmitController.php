@@ -9,6 +9,8 @@ use App\Models\Product;
 use App\Services\LaunchScheduler;
 use App\Services\MakerMailer;
 use App\Services\Payments;
+use App\Services\PayPal;
+use App\Services\PlanActivator;
 use App\Services\Pricing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,11 +19,17 @@ use Illuminate\Validation\Rule;
 
 class SubmitController extends Controller
 {
-    public function create()
+    public function create(Request $request)
     {
+        // "Choose Pro" on the pricing page: remember it so the launch step opens with Pro selected.
+        if ($request->query('plan') === 'pro') {
+            $request->session()->put('intended_plan', 'pro');
+        }
+
         return view('submit.create', [
             'product' => new Product(['pricing_type' => 'freemium']),
             'categories' => Category::orderBy('sort')->get(),
+            'intendedPlan' => $request->session()->get('intended_plan'),
         ]);
     }
 
@@ -77,6 +85,8 @@ class SubmitController extends Controller
 
         return view('submit.plan', [
             'product' => $product,
+            'intendedPlan' => $request->session()->get('intended_plan'),
+            'hasProCredit' => (bool) $request->user()->unusedProCredit(),
             'plans' => config('rankedlaunch.plans'),
             'days' => $scheduler->dateOptions('free', $product),
             'dates' => $dates,
@@ -95,7 +105,9 @@ class SubmitController extends Controller
             'launch_date' => ['required_if:when,date', 'nullable', 'date'],
         ]);
 
-        if ($data['plan'] !== 'free' && ! $payments->available()) {
+        $request->session()->forget('intended_plan');
+
+        if ($data['plan'] !== 'free' && ! $payments->available() && ! $request->user()->unusedProCredit()) {
             return back()->withInput()->withErrors(['plan' => 'Pro is coming soon. You can list for free right now.']);
         }
 
@@ -156,7 +168,7 @@ class SubmitController extends Controller
         $this->authorizeOwner($request, $product);
         abort_unless($product->plan === 'free' && ! $product->isListing() && in_array($product->status, ['pending', 'approved']), 403);
 
-        if (! $payments->available()) {
+        if (! $payments->available() && ! $request->user()->unusedProCredit()) {
             return back()->withErrors(['plan' => 'Pro is coming soon.']);
         }
 
@@ -171,8 +183,55 @@ class SubmitController extends Controller
         return $this->startCheckout($request, $product, 'pro', $payments, $pricing);
     }
 
+    /**
+     * Buy Pro before submitting anything. The paid credit is applied automatically
+     * to the maker's next launch (see startCheckout).
+     */
+    public function buyPro(Request $request, Payments $payments, Pricing $pricing): RedirectResponse
+    {
+        if ($request->user()->unusedProCredit()) {
+            return redirect()->route('submit')->with('status', 'You already have Pro paid. Submit your product and it’s applied automatically.');
+        }
+
+        $gateway = $payments->gateway();
+
+        if (! $payments->available()) {
+            return redirect()->route('pricing')->withErrors(['plan' => 'Pro is coming soon. You can list for free right now.']);
+        }
+
+        // Only PayPal can sell Pro before a product exists; other providers keep the submit-first flow.
+        if ($gateway->configured() && ! $gateway instanceof PayPal) {
+            return redirect()->route('submit', ['plan' => 'pro']);
+        }
+
+        $payment = Payment::create([
+            'user_id' => $request->user()->id,
+            'product_id' => null,
+            'provider' => $gateway->name(),
+            'plan' => 'pro',
+            'amount' => $pricing->priceFor('pro'),
+            'is_promo' => $pricing->isPromoPlan('pro'),
+            'status' => 'pending',
+        ]);
+
+        if (! $gateway->configured()) {
+            return app()->environment('local', 'testing')
+                ? redirect()->route('checkout.simulate', $payment)
+                : redirect()->route('pricing')->withErrors(['plan' => 'Payments are not set up yet. Please try again later.']);
+        }
+
+        return redirect()->away($gateway->checkoutUrl(null, $payment));
+    }
+
     private function startCheckout(Request $request, Product $product, string $plan, Payments $payments, Pricing $pricing): RedirectResponse
     {
+        // Pro already paid for (bought from Pricing before submitting): use it instead of charging again.
+        if ($plan === 'pro' && ($credit = $request->user()->unusedProCredit())) {
+            if (app(PlanActivator::class)->applyCredit($product, $credit)) {
+                return redirect()->route('launch.hub', $product)->with('status', "Your Pro credit was applied. {$product->name} is a Pro launch.");
+            }
+        }
+
         $gateway = $payments->gateway();
 
         $payment = Payment::create([

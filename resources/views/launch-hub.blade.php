@@ -123,6 +123,9 @@
                 </section>
             @endif
 
+            {{-- Pro analytics (or a locked preview on Free) --}}
+            @include('partials.launch-analytics')
+
             {{-- Upgrade: backlink and visibility (dates are free on every plan) --}}
             @if ($paymentsAvailable && $isFree && ! $product->isListing() && in_array($status, ['pending', 'approved']))
                 <section class="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">

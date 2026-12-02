@@ -8,10 +8,29 @@ use App\Models\Product;
 
 class PlanActivator
 {
+    /**
+     * Spend a prepaid Pro credit on a product. Atomic, so one credit can never be used twice.
+     * The product's requested launch date must already be set.
+     */
+    public function applyCredit(Product $product, Payment $credit): bool
+    {
+        $claimed = Payment::whereKey($credit->id)->unusedProCredit()
+            ->update(['product_id' => $product->id, 'updated_at' => now()]);
+
+        if (! $claimed) {
+            return false;
+        }
+
+        $this->activate($product, $credit->refresh());
+
+        return true;
+    }
+
     /** Apply a paid plan to a product once the payment is confirmed. */
     public function activate(Product $product, Payment $payment): void
     {
         $plan = $payment->plan;
+        $payment->forceFill(['applied_at' => now()])->save();
 
         $product->plan = $plan;
         $product->is_dofollow = true;

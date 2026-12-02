@@ -173,4 +173,23 @@ class PayPalCheckoutTest extends TestCase
         $this->assertSame('pro', $product->fresh()->plan);
         $this->assertSame(1, ActivityLog::where('type', 'payment')->count());
     }
+
+    public function test_a_pro_credit_bought_without_a_product_is_captured_and_kept_for_later(): void
+    {
+        $maker = User::factory()->create();
+        $credit = Payment::create([
+            'user_id' => $maker->id, 'product_id' => null, 'provider' => 'paypal',
+            'provider_order_id' => 'ORDER-C', 'plan' => 'pro', 'amount' => 2000, 'status' => 'pending',
+        ]);
+        Http::fake([
+            '*/v1/oauth2/token' => Http::response(['access_token' => 'tok']),
+            '*/v2/checkout/orders/ORDER-C/capture' => Http::response($this->completedOrder($credit), 201),
+        ]);
+
+        $this->get(route('checkout.paypal.return', ['payment' => $credit, 'token' => 'ORDER-C']))
+            ->assertRedirect(route('submit'));
+
+        $this->assertSame('paid', $credit->fresh()->status);
+        $this->assertSame(1, $maker->proCreditCount());
+    }
 }

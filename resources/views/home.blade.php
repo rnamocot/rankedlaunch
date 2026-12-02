@@ -296,7 +296,7 @@
                                 <a href="{{ $maker->profileUrl() }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-2">
                                     <x-avatar :user="$maker" class="size-9 text-xs" />
                                     <span class="min-w-0 flex-1">
-                                        <span class="block truncate text-sm font-medium">{{ $maker->name }}</span>
+                                        <span class="flex items-center gap-1 truncate text-sm font-medium">{{ $maker->name }}@if ($maker->isProMaker())<x-pro-badge icon-only class="!size-3.5" />@endif</span>
                                         <span class="block truncate text-xs text-ink-2">{{ $maker->launches }} {{ Str::plural('launch', $maker->launches) }} · {{ number_format((int) $maker->earned) }} upvotes</span>
                                     </span>
                                     <x-icon name="chevron-right" :size="15" :stroke="2" class="shrink-0 text-ink-3" />

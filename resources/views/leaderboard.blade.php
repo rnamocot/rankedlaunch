@@ -37,7 +37,7 @@
                                 <a href="{{ $maker->profileUrl() }}" class="group flex flex-col items-center text-center">
                                     <span class="podium-person">
                                         <x-avatar :user="$maker" class="{{ $i === 0 ? 'size-16 sm:size-20' : 'size-12 sm:size-16' }} text-lg ring-4 ring-[var(--surface)]" />
-                                        <span class="mt-2 block max-w-full truncate text-sm font-semibold tracking-[-0.015em] group-hover:underline group-hover:underline-offset-4 sm:text-[0.9375rem]">{{ $maker->name }}</span>
+                                        <span class="mt-2 block max-w-full truncate text-sm font-semibold tracking-[-0.015em] group-hover:underline group-hover:underline-offset-4 sm:text-[0.9375rem]">{{ $maker->name }}@if ($maker->isProMaker()) <x-pro-badge icon-only class="!size-3.5" />@endif</span>
                                         <span class="block max-w-full truncate text-xs text-ink-2">{{ number_format((int) $maker->earned) }} upvotes · {{ $maker->launches }} {{ Str::plural('launch', $maker->launches) }}</span>
                                     </span>
                                     <span class="podium-box" aria-hidden="true">
@@ -61,7 +61,7 @@
                                     <x-avatar :user="$maker" class="size-10 text-sm" />
                                     <span class="min-w-0 flex-1">
                                         <span class="flex items-center gap-2">
-                                            <span class="truncate text-[0.9375rem] font-semibold">{{ $maker->name }}</span>
+                                            <span class="flex min-w-0 items-center gap-1"><span class="truncate text-[0.9375rem] font-semibold">{{ $maker->name }}</span>@if ($maker->isProMaker())<x-pro-badge icon-only class="!size-3.5" />@endif</span>
                                             @if ($maker->currentStreak() > 1)
                                                 <span class="inline-flex items-center gap-0.5 text-xs font-medium text-ink-2" title="Daily streak"><x-icon name="flame" :size="13" class="text-[var(--accent)]" />{{ $maker->currentStreak() }}</span>
                                             @endif

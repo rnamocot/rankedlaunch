@@ -55,8 +55,11 @@ class PayPal
         return Http::withToken($this->accessToken())->acceptJson()->asJson()->baseUrl($this->baseUrl());
     }
 
-    /** Create a PayPal order for the quoted amount and return the approval URL. */
-    public function checkoutUrl(Product $product, Payment $payment): string
+    /**
+     * Create a PayPal order for the quoted amount and return the approval URL.
+     * Without a product it's a prepaid Pro credit, used when the maker submits.
+     */
+    public function checkoutUrl(?Product $product, Payment $payment): string
     {
         $order = $this->api()
             ->withHeader('PayPal-Request-Id', 'rl-payment-'.$payment->id)
@@ -65,7 +68,7 @@ class PayPal
                 'purchase_units' => [[
                     'reference_id' => (string) $payment->id,
                     'custom_id' => (string) $payment->id,
-                    'description' => 'RankedLaunch '.ucfirst($payment->plan).' launch: '.$product->name,
+                    'description' => 'RankedLaunch '.ucfirst($payment->plan).' launch'.($product ? ': '.$product->name : ''),
                     'amount' => [
                         'currency_code' => 'USD',
                         'value' => $this->formatAmount($payment->amount),
@@ -78,7 +81,7 @@ class PayPal
                             'shipping_preference' => 'NO_SHIPPING',
                             'user_action' => 'PAY_NOW',
                             'return_url' => route('checkout.paypal.return', $payment),
-                            'cancel_url' => route('launch.hub', $product),
+                            'cancel_url' => $product ? route('launch.hub', $product) : route('pricing'),
                         ],
                     ],
                 ],

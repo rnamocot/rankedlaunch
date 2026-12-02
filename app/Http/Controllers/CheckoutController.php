@@ -32,10 +32,12 @@ class CheckoutController extends Controller
 
         if ($payment->status !== 'paid') {
             $payment->update(['status' => 'paid', 'provider' => 'simulated']);
-            $activator->activate($payment->product, $payment);
+            if ($payment->product) {
+                $activator->activate($payment->product, $payment);
+            }
         }
 
-        return redirect()->route('launch.hub', $payment->product)->with('status', 'Payment received. Your launch is booked.');
+        return $this->afterPayment($payment);
     }
 
     public function webhook(Request $request, LemonSqueezy $lemon, PlanActivator $activator)
@@ -119,16 +121,14 @@ class CheckoutController extends Controller
     public function paypalReturn(Request $request, Payment $payment, PayPal $paypal, PlanActivator $activator): RedirectResponse
     {
         $payment->load('product');
-        abort_unless($payment->product, 404);
-
         $orderId = (string) $request->query('token');
 
         if ($payment->status === 'paid') {
-            return redirect()->route('launch.hub', $payment->product)->with('status', 'Payment received. Your launch is booked.');
+            return $this->afterPayment($payment);
         }
 
         if ($orderId === '' || $orderId !== $payment->provider_order_id) {
-            return redirect()->route('launch.hub', $payment->product)->withErrors(['plan' => 'We could not match that PayPal payment. Please try again.']);
+            return $this->paymentFailed($payment, 'We could not match that PayPal payment. Please try again.');
         }
 
         try {
@@ -139,10 +139,26 @@ class CheckoutController extends Controller
         }
 
         if (! $paid) {
-            return redirect()->route('launch.hub', $payment->product)->withErrors(['plan' => 'PayPal did not complete the payment. You have not been charged. Please try again.']);
+            return $this->paymentFailed($payment, 'PayPal did not complete the payment. You have not been charged. Please try again.');
         }
 
-        return redirect()->route('launch.hub', ['product' => $payment->product, 'paid' => 1])->with('status', 'Payment received. Your launch is booked.');
+        return $this->afterPayment($payment->refresh());
+    }
+
+    /** Paid for a launch: its hub. Paid for a Pro credit (no product yet): the submit form. */
+    private function afterPayment(Payment $payment): RedirectResponse
+    {
+        if ($payment->product) {
+            return redirect()->route('launch.hub', ['product' => $payment->product, 'paid' => 1])->with('status', 'Payment received. Your launch is booked.');
+        }
+
+        return redirect()->route('submit')->with('status', 'Pro is paid. Submit your product and Pro is applied to it automatically.');
+    }
+
+    private function paymentFailed(Payment $payment, string $message): RedirectResponse
+    {
+        return ($payment->product ? redirect()->route('launch.hub', $payment->product) : redirect()->route('pricing'))
+            ->withErrors(['plan' => $message]);
     }
 
     /**
@@ -170,7 +186,7 @@ class CheckoutController extends Controller
 
         $payment = Payment::with('product')->where('provider', 'paypal')->where('provider_order_id', $orderId)->first();
 
-        if (! $payment || ! $payment->product) {
+        if (! $payment) {
             Log::warning('PayPal webhook: payment not found', ['order_id' => $orderId, 'event' => $event]);
 
             return response('Payment not found');
@@ -211,7 +227,10 @@ class CheckoutController extends Controller
 
         if ($claimed) {
             $this->adoptCheckoutEmail($payment, $capture['email']);
-            $activator->activate($payment->product, $payment->refresh());
+            // No product means a prepaid Pro credit: it's applied when the maker submits.
+            if ($payment->product) {
+                $activator->activate($payment->product, $payment->refresh());
+            }
         }
 
         return true;

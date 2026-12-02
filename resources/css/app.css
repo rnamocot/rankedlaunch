@@ -2060,7 +2060,7 @@ body.ios main .vote[aria-pressed='true'] {
     }
 }
 
-/* Pro badge: monochrome capsule with a small orange seal. Permanent mark for Pro-plan launches. */
+/* Pro badge: monochrome capsule with a small blue verified seal. Permanent mark for Pro-plan launches. */
 .pro-badge {
     display: inline-flex;
     flex-shrink: 0;
@@ -2081,7 +2081,7 @@ body.ios main .vote[aria-pressed='true'] {
 .pro-badge-seal {
     width: 0.75rem;
     height: 0.75rem;
-    fill: var(--accent);
+    fill: #1d9bf0; /* verified blue: the one exception to orange-only accents */
 }
 
 .pro-badge-md {

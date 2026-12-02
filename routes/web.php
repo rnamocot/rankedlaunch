@@ -139,6 +139,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/submit/{product}', [SubmitController::class, 'update'])->name('submit.update');
     Route::get('/submit/{product}/launch', [SubmitController::class, 'plan'])->name('submit.plan');
     Route::post('/submit/{product}/launch', [SubmitController::class, 'choosePlan']);
+    // Buy Pro before submitting a product; the credit is applied to the next launch.
+    Route::get('/pro/checkout', [SubmitController::class, 'buyPro'])->middleware('throttle:10,1')->name('pro.buy');
 
     Route::get('/checkout/{payment}/simulate', [CheckoutController::class, 'simulate'])->name('checkout.simulate');
     Route::post('/checkout/{payment}/simulate', [CheckoutController::class, 'simulateComplete']);

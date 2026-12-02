@@ -6,6 +6,8 @@ use App\Models\Category;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Blog;
+use App\Services\PlanActivator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -130,5 +132,78 @@ class ProPlanTest extends TestCase
         $banner = str($html)->after('spotlight-featured')->before('</article>');
 
         $this->assertSame(3, substr_count($banner, 'data-slide'));
+    }
+
+    public function test_choose_pro_on_pricing_preselects_pro_on_the_launch_step(): void
+    {
+        $maker = User::factory()->create();
+        $this->actingAs($maker)->get(route('submit', ['plan' => 'pro']))->assertOk()->assertSee('You picked Pro');
+
+        $category = Category::firstOrCreate(['slug' => 'ai'], ['name' => 'AI']);
+        $draft = Product::create([
+            'user_id' => $maker->id, 'category_id' => $category->id, 'name' => 'Draft App', 'slug' => 'draft-app',
+            'url' => 'https://draft.test', 'tagline' => 't', 'description' => str_repeat('x', 50), 'status' => 'draft',
+        ]);
+
+        $this->actingAs($maker)->get(route('submit.plan', $draft))->assertOk()
+            ->assertSee('name="plan" value="pro" class="peer sr-only" checked', false);
+
+        $this->actingAs($maker)->post(route('submit.plan', $draft), ['plan' => 'free', 'when' => 'now']);
+        $this->assertFalse(session()->has('intended_plan'));
+    }
+
+    public function test_pro_can_be_bought_before_submitting_and_is_applied_to_the_next_launch(): void
+    {
+        $this->get('/pricing')->assertSee(route('pro.buy'), false);
+        $maker = User::factory()->create();
+
+        $response = $this->actingAs($maker)->get(route('pro.buy'));
+        $credit = Payment::sole();
+        $this->assertNull($credit->product_id);
+        $response->assertRedirect(route('checkout.simulate', $credit));
+
+        $this->actingAs($maker)->post(route('checkout.simulate', $credit))->assertRedirect(route('submit'));
+        $this->assertSame(1, $maker->proCreditCount());
+        $this->actingAs($maker)->get(route('dashboard'))->assertSee('Pro launch ready to use');
+
+        $category = Category::firstOrCreate(['slug' => 'ai'], ['name' => 'AI']);
+        $draft = Product::create([
+            'user_id' => $maker->id, 'category_id' => $category->id, 'name' => 'Later App', 'slug' => 'later-app',
+            'url' => 'https://later.test', 'tagline' => 't', 'description' => str_repeat('x', 50), 'status' => 'draft',
+        ]);
+        $this->actingAs($maker)->get(route('submit.plan', $draft))->assertSee('Prepaid');
+
+        $this->actingAs($maker)->post(route('submit.plan', $draft), ['plan' => 'pro', 'when' => 'now'])
+            ->assertRedirect(route('launch.hub', $draft));
+
+        $this->assertSame(1, Payment::count());
+        $this->assertSame($draft->id, $credit->fresh()->product_id);
+        $this->assertSame('pro', $draft->fresh()->plan);
+        $this->assertSame(0, $maker->proCreditCount());
+    }
+
+    public function test_deleting_a_paid_pro_launch_does_not_turn_its_payment_back_into_a_credit(): void
+    {
+        $product = $this->product('Paid App', ['status' => 'awaiting_payment', 'requested_plan' => 'pro', 'requested_launch_date' => today()]);
+        $payment = Payment::create(['user_id' => $product->user_id, 'product_id' => $product->id, 'provider' => 'paypal', 'plan' => 'pro', 'amount' => 2000, 'status' => 'paid']);
+        app(PlanActivator::class)->activate($product, $payment);
+
+        $product->delete();
+
+        $this->assertNull($payment->fresh()->product_id);
+        $this->assertSame(0, $product->user->proCreditCount());
+    }
+
+    public function test_discover_pro_filter_maker_seal_and_blog_pro_picks(): void
+    {
+        $pro = $this->product('Shiny Pro', ['plan' => 'pro']);
+        $this->product('Plain Free');
+
+        $this->get(route('discover', ['pro' => 1]))->assertOk()->assertSee('Shiny Pro')->assertDontSee('Plain Free');
+        $this->get(route('product', $pro))->assertSee('aria-label="Pro maker"', false);
+        $this->assertTrue($pro->user->isProMaker());
+
+        $slug = array_key_first(Blog::TOPICS);
+        $this->get(route('blog.show', $slug))->assertOk()->assertSee('Pro picks')->assertSee('Shiny Pro');
     }
 }

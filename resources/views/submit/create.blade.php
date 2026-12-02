@@ -4,6 +4,9 @@
         <p class="text-sm font-medium text-ink-2">{{ $editing ? 'Edit listing' : 'Step 1 of 2' }}</p>
         <h1 class="large-title mt-2">{{ $editing ? $product->name : 'Tell us about your product' }}</h1>
         <p class="mt-3 text-ink-2">This becomes your permanent page on RankedLaunch. You’ll pick a launch date next.</p>
+        @if (! $editing && ($intendedPlan ?? null) === 'pro' && $paymentsAvailable)
+            <p class="mt-3 flex items-center gap-2 text-sm font-medium"><x-pro-badge /> You picked Pro. After this step, choose your launch day and pay with PayPal.</p>
+        @endif
         @unless ($editing)
             <p class="mt-2 text-sm text-ink-2">Already live for months or years? That’s welcome. Your launch day here is about getting new users and a backlink, not about being brand new.</p>
         @endunless

@@ -1,7 +1,7 @@
 <x-layout title="Go live" :noindex="true">
     @php
         $review = config('rankedlaunch.review_listings');
-        $selectedPlan = old('plan', $product->requested_plan ?? ($product->plan !== 'free' ? $product->plan : 'free'));
+        $selectedPlan = old('plan', $product->requested_plan ?? ($product->plan !== 'free' ? $product->plan : ($hasProCredit ? 'pro' : ($intendedPlan ?? 'free'))));
         $selectedWhen = old('when', $product->launch_date && ! $product->launch_date->isToday() ? 'date' : 'now');
         $selectedDate = old('launch_date', ($product->requested_launch_date ?? $product->launch_date)?->toDateString());
         $months = collect($days)->groupBy(fn ($d) => $d['date']->format('F Y'));
@@ -76,7 +76,7 @@
                 <x-promo-banner :pricing="$pricing" class="mb-3" />
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     @foreach ($plans as $key => $plan)
-                        @php($soon = $key !== 'free' && ! $paymentsAvailable)
+                        @php($soon = $key !== 'free' && ! $paymentsAvailable && ! $hasProCredit)
                         <label class="group card relative flex flex-col p-5 has-[:checked]:!outline-2 has-[:checked]:!outline-ink {{ $soon ? 'cursor-not-allowed opacity-60' : 'cursor-pointer' }}">
                             <input type="radio" name="plan" value="{{ $key }}" class="peer sr-only" @checked($selectedPlan === $key && ! $soon) @disabled($soon)>
                             @if ($soon)
@@ -88,8 +88,13 @@
                                     <x-icon name="check" :size="12" :stroke="3" class="text-on-ink opacity-0 group-has-[:checked]:opacity-100" />
                                 </span>
                             </span>
-                            <x-price :plan="$key" :pricing="$pricing" size="text-2xl" class="mt-3" />
-                            <span class="mt-1 text-xs text-ink-2">{{ $key === 'free' ? 'Free forever' : 'One-time' }}{{ $pricing->isPromoPlan($key) ? ' · launch offer, '.$pricing->promoRemaining().' left' : '' }}</span>
+                            @if ($key === 'pro' && $hasProCredit)
+                                <span class="mt-3 text-2xl font-bold tracking-[-0.03em]">Prepaid</span>
+                                <span class="mt-1 text-xs text-ink-2">Your Pro credit is applied. Nothing more to pay.</span>
+                            @else
+                                <x-price :plan="$key" :pricing="$pricing" size="text-2xl" class="mt-3" />
+                                <span class="mt-1 text-xs text-ink-2">{{ $key === 'free' ? 'Free forever' : 'One-time' }}{{ $pricing->isPromoPlan($key) ? ' · launch offer, '.$pricing->promoRemaining().' left' : '' }}</span>
+                            @endif
                             <ul class="mt-4 space-y-1.5 text-xs text-ink-2">
                                 @foreach ($plan['features'] as $feature)
                                     <li class="flex gap-1.5"><x-icon name="check" :size="14" :stroke="2" class="mt-px shrink-0 text-ink" /> {{ $feature }}</li>

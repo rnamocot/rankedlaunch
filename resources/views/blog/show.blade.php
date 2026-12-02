@@ -85,6 +85,8 @@
             @endforeach
         </div>
 
+        @include('partials.pro-picks')
+
         <aside class="mt-14">
             <div class="card spotlight-featured relative isolate overflow-hidden p-6 text-center sm:p-8">
                 <span class="featured-glow" aria-hidden="true"><span></span></span>
@@ -120,6 +122,8 @@
                     <button type="button" class="btn btn-outline btn-sm" data-copy-link="{{ $post['url'] }}">Copy link</button>
                 </div>
             </div>
+
+            @include('partials.pro-picks', ['compact' => true])
         </div>
     </aside>
     </div>

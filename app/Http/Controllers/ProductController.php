@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use App\Models\CommentVote;
 use App\Models\Product;
+use App\Services\TrafficSource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -96,6 +97,7 @@ class ProductController extends Controller
         if (! in_array($product->id, $seen)) {
             $product->increment('views_count');
             $this->bumpDaily($product, 'views');
+            $this->recordTraffic($request, $product);
             $request->session()->push('viewed', $product->id);
         }
     }
@@ -103,6 +105,19 @@ class ProductController extends Controller
     private function isBot(Request $request): bool
     {
         return (bool) preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget/i', (string) $request->userAgent());
+    }
+
+    /** Where the view came from, on which device and from which country (Pro analytics). */
+    private function recordTraffic(Request $request, Product $product): void
+    {
+        $date = today()->toDateString();
+        $rows = collect(app(TrafficSource::class)->describe($request))
+            ->filter()
+            ->map(fn (string $value, string $dimension) => ['product_id' => $product->id, 'date' => $date, 'dimension' => $dimension, 'value' => $value, 'views' => 1])
+            ->values()
+            ->all();
+
+        DB::table('product_traffic')->upsert($rows, ['product_id', 'date', 'dimension', 'value'], ['views' => DB::raw('views + 1')]);
     }
 
     /** Per-day counters behind the maker dashboard charts. */

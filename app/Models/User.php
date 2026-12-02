@@ -85,6 +85,35 @@ class User extends Authenticatable
         return $this->hasMany(Product::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /** Pro bought before submitting a product: paid, not yet attached to a launch. Oldest first. */
+    public function unusedProCredit(): ?Payment
+    {
+        return $this->payments()->unusedProCredit()->oldest('id')->first();
+    }
+
+    /** Has a live Pro launch: shown with the blue verified seal next to their name. */
+    public function isProMaker(): bool
+    {
+        $attributes = request()->attributes;
+
+        // Resolved once per request, so lists of makers don't query per name.
+        if (! $attributes->has('pro_maker_ids')) {
+            $attributes->set('pro_maker_ids', Product::pro()->live()->distinct()->pluck('user_id')->flip()->all());
+        }
+
+        return isset($attributes->get('pro_maker_ids')[$this->id]);
+    }
+
+    public function proCreditCount(): int
+    {
+        return $this->payments()->unusedProCredit()->count();
+    }
+
     public function votes(): HasMany
     {
         return $this->hasMany(Vote::class);

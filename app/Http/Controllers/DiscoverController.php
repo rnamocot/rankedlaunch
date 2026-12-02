@@ -20,6 +20,7 @@ class DiscoverController extends Controller
             'category' => ['nullable', 'string', 'exists:categories,slug'],
             'pricing' => ['nullable', Rule::in(array_keys(Product::PRICING_TYPES))],
             'sort' => ['nullable', Rule::in(array_keys(self::SORTS))],
+            'pro' => ['nullable', Rule::in(['1'])],
         ]);
 
         $q = trim($filters['q'] ?? '');
@@ -32,6 +33,7 @@ class DiscoverController extends Controller
                 ->orWhere('description', 'like', "%{$q}%")))
             ->when($filters['category'] ?? null, fn ($query, $slug) => $query->whereHas('category', fn ($c) => $c->where('slug', $slug)))
             ->when($filters['pricing'] ?? null, fn ($query, $pricing) => $query->where('pricing_type', $pricing))
+            ->when($filters['pro'] ?? null, fn ($query) => $query->pro())
             ->when($sort === 'new', fn ($query) => $query->latest('launch_date')->orderByDesc('votes_count'))
             ->when($sort === 'trending', fn ($query) => $query->whereDate('launch_date', '>=', today()->subDays(30))->ranked())
             // Pro launches are shown first for their featured week (a paid perk), then by votes.
@@ -44,7 +46,8 @@ class DiscoverController extends Controller
             'categories' => Category::withCount(['products' => fn ($query) => $query->live()])->orderBy('sort')->get(),
             'totalLive' => Product::live()->count(),
             'posts' => $blog->all()->take(4),
-            'filters' => $filters + ['q' => $q, 'sort' => $sort],
+            'filters' => $filters + ['q' => $q, 'sort' => $sort, 'pro' => null],
+            'proCount' => Product::live()->pro()->count(),
             'sorts' => self::SORTS,
         ]);
     }

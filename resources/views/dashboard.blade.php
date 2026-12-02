@@ -60,6 +60,34 @@
                 </div>
             @endif
 
+            {{-- Pro bought before submitting: a credit waiting for its launch --}}
+            @php
+                $proCredits = auth()->user()->proCreditCount();
+                $creditTarget = $proCredits
+                    ? $products->first(fn ($p) => $p->plan === 'free' && ! $p->isListing() && in_array($p->status, ['pending', 'approved']))
+                    : null;
+            @endphp
+            @if ($proCredits)
+                <section class="card featured-spot relative mt-8 flex flex-col gap-4 overflow-visible p-5 pt-8 sm:flex-row sm:items-center">
+                    <span class="featured-ribbon">Pro paid</span>
+                    <div class="flex-1">
+                        <p class="font-semibold">You have {{ $proCredits }} Pro {{ Str::plural('launch', $proCredits) }} ready to use</p>
+                        <p class="mt-0.5 text-sm text-ink-2">
+                            {{ $creditTarget ? 'Apply it to '.$creditTarget->name.', or submit a new product. Pro is applied automatically when you pick your launch day.' : 'Submit your product and Pro is applied automatically when you pick your launch day.' }}
+                        </p>
+                    </div>
+                    <div class="flex shrink-0 flex-col gap-2 sm:flex-row">
+                        @if ($creditTarget)
+                            <form method="POST" action="{{ route('launch.upgrade', $creditTarget) }}">
+                                @csrf
+                                <button class="btn btn-secondary w-full whitespace-nowrap">Apply to {{ Str::limit($creditTarget->name, 18) }}</button>
+                            </form>
+                        @endif
+                        <a href="{{ route('submit') }}" class="btn btn-primary whitespace-nowrap">Submit a product</a>
+                    </div>
+                </section>
+            @endif
+
             @if (! $hasProducts)
                 <div class="card mt-8 px-6 py-16 text-center">
                     <x-icon name="chart" :size="28" class="mx-auto text-ink-3" />
@@ -101,7 +129,7 @@
                         ? $products->first(fn ($p) => $p->plan === 'free' && ! $p->isListing() && in_array($p->status, ['pending', 'approved']))
                         : null;
                 @endphp
-                @if ($upgradable)
+                @if ($upgradable && ! $proCredits)
                     <section class="card featured-spot relative mt-10 flex flex-col gap-4 overflow-visible p-5 pt-8 sm:flex-row sm:items-center" data-reveal>
                         <span class="featured-ribbon">Pro</span>
                         <div class="flex-1">
