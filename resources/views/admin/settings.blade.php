@@ -41,7 +41,7 @@
         @endforeach
 
         <div class="flex items-center justify-between gap-4">
-            <p class="text-xs text-ink-2">Polar uses fixed product prices: if you change a price here, update the matching Polar product too.</p>
+            <p class="text-xs text-ink-2">PayPal charges whatever price is set here, so changes apply to the next checkout.</p>
             <button class="btn btn-primary btn-lg shrink-0">Save settings</button>
         </div>
     </form>

@@ -90,6 +90,9 @@ Route::post('/subscribe', [SubscribeController::class, 'store'])->middleware('th
 // Payments webhook (CSRF-exempt, see bootstrap/app.php)
 Route::post('/webhooks/lemonsqueezy', [CheckoutController::class, 'webhook'])->name('webhooks.lemonsqueezy');
 Route::post('/webhooks/polar', [CheckoutController::class, 'polarWebhook'])->name('webhooks.polar');
+Route::post('/webhooks/paypal', [CheckoutController::class, 'paypalWebhook'])->name('webhooks.paypal');
+// Buyer lands here after approving on PayPal; we capture the money, then send them to their launch.
+Route::get('/checkout/{payment}/paypal', [CheckoutController::class, 'paypalReturn'])->name('checkout.paypal.return');
 
 // Guests
 Route::middleware('guest')->group(function () {

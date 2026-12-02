@@ -14,6 +14,11 @@ class LemonSqueezy
         return 'lemonsqueezy';
     }
 
+    public function webhookConfigured(): bool
+    {
+        return filled(config('rankedlaunch.lemonsqueezy.webhook_secret'));
+    }
+
     public function configured(): bool
     {
         $cfg = config('rankedlaunch.lemonsqueezy');

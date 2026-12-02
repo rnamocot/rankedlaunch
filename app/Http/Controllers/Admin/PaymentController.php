@@ -31,7 +31,7 @@ class PaymentController extends Controller
     }
 
     /**
-     * Records a refund here. The money itself is returned in Polar / LemonSqueezy.
+     * Records a refund here. The money itself is returned in PayPal.
      * Optionally switches the launch to the Free plan.
      */
     public function refund(Request $request, Payment $payment)

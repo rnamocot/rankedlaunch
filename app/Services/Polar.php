@@ -18,6 +18,11 @@ class Polar
         return 'polar';
     }
 
+    public function webhookConfigured(): bool
+    {
+        return filled(config('rankedlaunch.polar.webhook_secret'));
+    }
+
     public function configured(): bool
     {
         return filled(config('rankedlaunch.polar.access_token'));

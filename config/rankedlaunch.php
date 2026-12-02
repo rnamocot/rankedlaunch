@@ -79,11 +79,19 @@ return [
         'label' => 'Launch offer',
     ],
 
-    // polar or lemonsqueezy
-    'payment_provider' => env('PAYMENT_PROVIDER', 'polar'),
+    // paypal, polar or lemonsqueezy
+    'payment_provider' => env('PAYMENT_PROVIDER', 'paypal'),
     // Master switch for selling Pro. Off = the site presents as free (early access),
     // even if provider keys are set. Flip in Admin → Settings once the provider approves you.
     'payments_enabled' => (bool) env('RL_PAYMENTS_ENABLED', false),
+
+    'paypal' => [
+        'client_id' => env('PAYPAL_CLIENT_ID'),
+        'client_secret' => env('PAYPAL_CLIENT_SECRET'),
+        // Webhook ID from the PayPal developer dashboard (used to verify deliveries).
+        'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+        'sandbox' => (bool) env('PAYPAL_SANDBOX', false),
+    ],
 
     'polar' => [
         'access_token' => env('POLAR_ACCESS_TOKEN'),

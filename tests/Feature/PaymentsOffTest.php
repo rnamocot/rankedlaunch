@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -17,9 +18,9 @@ class PaymentsOffTest extends TestCase
     {
         parent::setUp();
         $this->app['env'] = 'production';
-        config(['rankedlaunch.polar.access_token' => null, 'rankedlaunch.lemonsqueezy.api_key' => null]);
+        config(['rankedlaunch.paypal.client_id' => null, 'rankedlaunch.polar.access_token' => null, 'rankedlaunch.lemonsqueezy.api_key' => null]);
         // CSRF is only skipped automatically in the testing environment.
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
+        $this->withoutMiddleware(PreventRequestForgery::class);
     }
 
     public function test_pro_is_coming_soon_and_offer_banners_hide(): void

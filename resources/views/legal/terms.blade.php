@@ -17,7 +17,7 @@
     <p>Votes must come from real people. Buying votes, vote rings, fake accounts or automated voting are not allowed. We may remove votes, reset rankings or remove listings when we see manipulation, without a refund.</p>
 
     <h2>Payments</h2>
-    <p>Paid plans are one-time payments for a single launch, processed by our payment partner, who acts as the merchant of record. Prices are shown before you pay. See our <a href="{{ route('refunds') }}">refund policy</a>.</p>
+    <p>Paid plans are one-time payments for a single launch, sold by RankedLaunch and processed securely by PayPal. Prices are shown before you pay. See our <a href="{{ route('refunds') }}">refund policy</a>.</p>
 
     <h2>Backlinks and rankings</h2>
     <p>Paid launches include a dofollow link from their product page. We don’t promise any specific search ranking, traffic or number of votes.</p>
