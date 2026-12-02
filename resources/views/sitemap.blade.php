@@ -13,6 +13,7 @@
     <url><loc>{{ route('terms') }}</loc><changefreq>yearly</changefreq></url>
     <url><loc>{{ route('privacy') }}</loc><changefreq>yearly</changefreq></url>
     <url><loc>{{ route('refunds') }}</loc><changefreq>yearly</changefreq></url>
+    <url><loc>{{ route('winners') }}</loc><changefreq>daily</changefreq></url>
     @foreach (array_keys(\App\Http\Controllers\RankingController::PERIODS) as $period)
     <url><loc>{{ route('rankings', $period) }}</loc><changefreq>daily</changefreq></url>
     @endforeach

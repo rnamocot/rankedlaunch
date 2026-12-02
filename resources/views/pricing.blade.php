@@ -79,7 +79,7 @@
                     ['Launch hub: live stats and share kit', true, true],
                     ['Analytics: traffic sources, devices, countries, daily trends', false, true],
                     ['Embeddable badge, upgrades if you win', true, true],
-                    ['Review before going live', 'Standard', 'Priority, usually same day'],
+                    ['Review before going live', 'Quick review', 'None: live once paid'],
                 ],
                 'SEO' => [
                     ['Link to your website', 'Nofollow', 'Dofollow, for good'],

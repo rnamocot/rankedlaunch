@@ -139,7 +139,7 @@
                 ['Featured on the homepage for 7 days', false, true],
                 ['Pinned at the top of your category', false, true],
                 ['Shown first in Discover', false, true],
-                ['Priority review', false, true],
+                ['Live without a review wait', false, true],
             ] as [$label, $free, $pro])
                 <div class="list-row grid grid-cols-[1fr_5.5rem_5.5rem] items-center px-5 py-3 sm:grid-cols-[1fr_8rem_8rem]" style="--inset: 1.25rem">
                     <span class="font-medium">{{ $label }}</span>

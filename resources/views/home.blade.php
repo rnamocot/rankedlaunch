@@ -335,6 +335,30 @@
 
             <x-featured-spot :products="$featuredSpot" />
 
+            {{-- Last week's award winners --}}
+            @if ($lastWeekWinners->isNotEmpty())
+                <section>
+                    <div class="ios-section-header">
+                        <h2 class="text-[1.0625rem] font-bold tracking-[-0.02em]">Last week’s winners</h2>
+                        <a href="{{ route('winners') }}">All winners</a>
+                    </div>
+                    <ol class="card overflow-hidden">
+                        @foreach ($lastWeekWinners->take(3) as $product)
+                            <li class="list-row" style="--inset: 3.75rem">
+                                <a href="{{ route('product', $product) }}" class="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-2">
+                                    <span class="app-icon size-9"><img src="{{ $product->logoUrl() }}" alt="" loading="lazy" width="36" height="36"></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate text-sm font-medium">{{ $product->name }}</span>
+                                        <span class="block truncate text-xs text-ink-2">{{ number_format($product->votes_count) }} upvotes</span>
+                                    </span>
+                                    <x-award-chip :award="app(\App\Services\Awards::class)->describe('week', $product->award_rank)" />
+                                </a>
+                            </li>
+                        @endforeach
+                    </ol>
+                </section>
+            @endif
+
             {{-- Top makers this month --}}
             @if ($topMakers->isNotEmpty())
                 <section>

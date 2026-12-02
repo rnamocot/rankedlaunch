@@ -38,6 +38,7 @@ use App\Http\Controllers\SubmitController;
 use App\Http\Controllers\SubscribeController;
 use App\Http\Controllers\UpcomingController;
 use App\Http\Controllers\VoteController;
+use App\Http\Controllers\WinnersController;
 use App\Mail\LaunchEmail;
 use App\Models\Product;
 use App\Services\Pricing;
@@ -58,6 +59,7 @@ Route::get('/makers/{period?}', [LeaderboardController::class, 'show'])->name('l
 Route::get('/search.json', SearchController::class)->middleware('throttle:60,1')->name('search');
 Route::get('/days/{date}', [HomeController::class, 'day'])->where('date', '\d{4}-\d{2}-\d{2}')->middleware('throttle:60,1')->name('home.day');
 Route::get('/rankings/{period?}', [RankingController::class, 'show'])->name('rankings');
+Route::get('/winners', WinnersController::class)->name('winners');
 Route::get('/category/{category}', [CategoryController::class, 'show'])->name('category');
 Route::get('/apps/{product}', [ProductController::class, 'show'])->name('product');
 Route::get('/apps/{product}/alternatives', [DiscoverController::class, 'alternatives'])->name('alternatives');

@@ -68,7 +68,7 @@ return [
                 'Blue verified seal next to your name',
                 'Analytics: traffic sources, devices, countries and daily trends',
                 'Featured in “Pro picks” on blog posts',
-                'Priority review, usually same day',
+                'No review wait: live as soon as you pay',
             ],
         ],
     ],

@@ -37,8 +37,9 @@ class PlanActivator
         $product->launch_date = $product->requested_launch_date ?? today();
         $product->requested_plan = null;
 
-        if ($product->status === 'awaiting_payment' || $product->status === 'draft') {
-            $product->status = config('rankedlaunch.review_listings') ? 'pending' : 'approved';
+        // Paid launches skip the review queue and go live straight away (or on their booked day).
+        if (in_array($product->status, ['awaiting_payment', 'draft', 'pending'])) {
+            $product->status = 'approved';
         }
 
         if ($plan === 'pro') {

@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Vote;
+use App\Services\Awards;
 use App\Services\Blog;
 use App\Services\VisitorTracker;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +35,8 @@ class HomeController extends Controller
 
         // Fair rotation, launch-day Pro apps first (see Product::featuredRotation).
         $featuredPool = Product::featuredPool();
+
+        $lastWeekWinners = app(Awards::class)->winners('week', today()->subWeek());
 
         // "Pro verified" shelf: every live Pro launch, the ones featured right now first.
         $proTotal = Product::live()->pro()->count();
@@ -101,7 +104,7 @@ class HomeController extends Controller
 
         $posts = app(Blog::class)->all()->take(3);
 
-        return view('home', compact('posts', 'today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart', 'proShelf', 'proTotal'));
+        return view('home', compact('posts', 'today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart', 'proShelf', 'proTotal', 'lastWeekWinners'));
     }
 
     /** One earlier launch day for the homepage feed's "Show more" button. */

@@ -94,7 +94,8 @@ class LaunchFlowTest extends TestCase
         $product->refresh();
         $this->assertSame('paid', $payment->fresh()->status);
         $this->assertSame('pro', $product->plan);
-        $this->assertSame('pending', $product->status);
+        // Paid launches skip the review queue.
+        $this->assertSame('approved', $product->status);
         $this->assertTrue($product->is_dofollow);
         $this->assertSame($date, $product->launch_date->toDateString());
     }

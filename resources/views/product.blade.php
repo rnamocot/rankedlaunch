@@ -57,7 +57,12 @@
     {{-- Header: identity on the left, actions on the right --}}
     <header class="mx-auto mt-6 flex max-w-6xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center">
         <div class="flex min-w-0 flex-1 items-center gap-5">
-            <span class="app-icon size-20 sm:size-24"><img src="{{ $product->logoUrl() }}" alt="{{ $product->name }} logo" width="96" height="96"></span>
+            <span class="relative shrink-0">
+                <span class="app-icon size-20 sm:size-24"><img src="{{ $product->logoUrl() }}" alt="{{ $product->name }} logo" width="96" height="96"></span>
+                @if ($award)
+                    <x-award-ribbon :award="$award" size="sm" class="absolute -top-1.5 -right-3" />
+                @endif
+            </span>
             <div class="min-w-0">
                 <h1 class="text-[1.75rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2.125rem]">{{ $product->name }}</h1>
                 <p class="mt-1 text-[1.0625rem] text-ink-2">{{ $product->tagline }}</p>
@@ -200,6 +205,23 @@
                         @endforeach
                     </dl>
                     <p class="mt-3 text-[0.6875rem] leading-relaxed text-ink-3">Top {{ \App\Models\Product::AWARD_TOP }} of each period win an award once it ends.</p>
+                </section>
+            @endif
+
+            @if (count($allAwards = $product->awards()))
+                <section>
+                    <h2 class="group-header">Awards</h2>
+                    <ul class="card divide-y divide-line">
+                        @foreach ($allAwards as $item)
+                            <li class="flex items-center gap-3 px-4 py-3">
+                                <x-award-ribbon :award="$item" size="sm" />
+                                <span class="min-w-0">
+                                    <span class="block text-sm font-semibold">{{ $item['label'] }}</span>
+                                    <a href="{{ route('winners') }}" class="text-xs text-ink-2 hover:text-ink">See all winners</a>
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
                 </section>
             @endif
 

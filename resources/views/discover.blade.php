@@ -111,7 +111,7 @@
                                 <span class="app-icon size-11"><img src="{{ $product->logoUrl() }}" alt="" loading="lazy"></span>
                                 <span class="flex items-center gap-0.5 rounded-full bg-fill px-2 py-0.5 text-xs font-semibold tabular-nums text-ink-2"><x-icon name="chevron-up" :size="13" :stroke="2.25" />{{ $product->votes_count }}</span>
                             </div>
-                            <p class="mt-3.5 flex min-w-0 items-center gap-1.5"><span class="truncate font-semibold tracking-[-0.015em]">{{ $product->name }}</span>@if ($product->isPro())<x-pro-badge />@endif</p>
+                            <p class="mt-3.5 flex min-w-0 items-center gap-1.5"><span class="truncate font-semibold tracking-[-0.015em]">{{ $product->name }}</span>@if ($product->isPro())<x-pro-badge />@endif<x-award-chip :award="$product->award()" /></p>
                             <p class="mt-1 line-clamp-2 flex-1 text-sm leading-snug text-ink-2">{{ $product->tagline }}</p>
                             <p class="meta mt-3 flex min-w-0"><span class="truncate">{{ $product->category?->name }}</span><span class="shrink-0">{{ $product->isListing() ? 'Via '.$product->sourceLabel() : $product->pricingLabel() }}</span></p>
                         </a>

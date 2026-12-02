@@ -27,11 +27,12 @@
     $menus = [
         [
             'label' => 'Launches',
-            'active' => request()->routeIs('home', 'home.day', 'upcoming', 'rankings', 'leaderboard'),
+            'active' => request()->routeIs('home', 'home.day', 'upcoming', 'rankings', 'winners', 'leaderboard'),
             'links' => [
                 ['Today', route('home'), 'flame', 'Today’s ranked launch board'],
                 ['Upcoming', route('upcoming'), 'calendar', 'Launches coming up. Get a reminder'],
                 ['Rankings', route('rankings'), 'trophy', 'Top launches of the week, month and year'],
+                ['Winners', route('winners'), 'medal', 'Award winners of each day, week and month'],
                 ['Makers', route('leaderboard'), 'users', 'The most upvoted makers'],
             ],
             'quick' => [

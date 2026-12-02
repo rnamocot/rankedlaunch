@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Awards;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -314,28 +315,17 @@ class Product extends Model
      */
     public function award(): ?array
     {
-        if (! $this->isRankable()) {
-            return null;
-        }
+        return app(Awards::class)->best($this);
+    }
 
-        $d = $this->launch_date;
-        $periods = [
-            'Year' => [$d->copy()->startOfYear(), $d->copy()->endOfYear()],
-            'Month' => [$d->copy()->startOfMonth(), $d->copy()->endOfMonth()],
-            'Week' => [$d->copy()->startOfWeek(), $d->copy()->endOfWeek()],
-            'Day' => [$d->copy()->startOfDay(), $d->copy()->endOfDay()],
-        ];
-
-        foreach ($periods as $period => [$from, $to]) {
-            if ($to->isPast()) {
-                $rank = $this->rankBetween($from, $to);
-                if ($rank && $rank <= self::AWARD_TOP) {
-                    return ['label' => "#{$rank} Product of the {$period}", 'period' => strtolower($period), 'rank' => $rank];
-                }
-            }
-        }
-
-        return null;
+    /**
+     * Every award this launch has earned, best first (see App\Services\Awards).
+     *
+     * @return list<array{label: string, short: string, period: string, rank: int}>
+     */
+    public function awards(): array
+    {
+        return app(Awards::class)->all($this);
     }
 
     public function pricingLabel(): string

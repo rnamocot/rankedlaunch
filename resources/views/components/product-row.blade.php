@@ -15,6 +15,7 @@
                     @if ($product->isPro())
                         <x-pro-badge />
                     @endif
+                    <x-award-chip :award="$product->award()" />
                     @if ($pinned)
                         <x-icon name="pin" :size="14" class="text-ink-3" />
                     @endif
