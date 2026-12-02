@@ -3,11 +3,7 @@
     $canDelete = auth()->check() && (auth()->id() === $comment->user_id || auth()->user()->is_admin);
 @endphp
 <div class="flex items-start gap-3">
-    @if ($author?->avatar)
-        <img src="{{ $author->avatar }}" alt="" class="size-8 shrink-0 rounded-full">
-    @else
-        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-fill text-xs font-semibold">{{ $author?->initials() ?? '?' }}</span>
-    @endif
+    <x-avatar :user="$author" class="size-8 text-xs" />
     <div class="min-w-0 flex-1">
         <p class="flex flex-wrap items-center gap-x-2 text-sm">
             @if ($author)

@@ -16,11 +16,7 @@
         @forelse ($users as $user)
             <li class="list-row" style="--inset: 4rem">
                 <a href="{{ route('admin.users.show', $user) }}" class="flex items-center gap-3 px-4 py-3 hover:bg-surface-2">
-                    @if ($user->avatar)
-                        <img src="{{ $user->avatar }}" alt="" class="size-9 rounded-full">
-                    @else
-                        <span class="grid size-9 place-items-center rounded-full bg-fill text-sm font-semibold">{{ $user->initials() }}</span>
-                    @endif
+                    <x-avatar :user="$user" class="size-9 text-sm" />
                     <span class="min-w-0 flex-1">
                         <span class="flex items-center gap-2 font-semibold">
                             <span class="truncate">{{ $user->name }}</span>

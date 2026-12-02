@@ -96,6 +96,26 @@ class User extends Authenticatable
         return $this->payments()->unusedProCredit()->oldest('id')->first();
     }
 
+    /**
+     * The avatar at a size that stays sharp on high-density screens. Social providers hand us
+     * thumbnails (Google =s96-c, X _normal is 48px), so ask them for a bigger version.
+     */
+    public function avatarUrl(int $size = 256): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        return match (true) {
+            str_contains($this->avatar, 'googleusercontent.com') => preg_replace('/=s\d+(-c)?$/', "=s{$size}-c", $this->avatar),
+            str_contains($this->avatar, 'twimg.com') => preg_replace('/_(normal|bigger|mini)(\.\w+)$/', '_400x400$2', $this->avatar),
+            str_contains($this->avatar, 'avatars.githubusercontent.com') => preg_match('/[?&]s=\d+/', $this->avatar)
+                ? preg_replace('/([?&])s=\d+/', '${1}s='.$size, $this->avatar)
+                : $this->avatar.(str_contains($this->avatar, '?') ? '&' : '?').'s='.$size,
+            default => $this->avatar,
+        };
+    }
+
     /** Has a live Pro launch: shown with the blue verified seal next to their name. */
     public function isProMaker(): bool
     {

@@ -5,11 +5,7 @@
             <x-icon name="chevron-left" :size="16" :stroke="2" /> Dashboard
         </a>
         <div class="intro mt-6 flex items-center gap-4">
-            @if ($user->avatar)
-                <img src="{{ $user->avatar }}" alt="" class="size-14 rounded-full outline outline-1 -outline-offset-1 outline-line">
-            @else
-                <span class="grid size-14 place-items-center rounded-full bg-fill text-lg font-semibold">{{ $user->initials() }}</span>
-            @endif
+            <x-avatar :user="$user" class="size-14 text-lg" />
             <div>
                 <h1 class="text-[1.75rem] font-bold leading-tight tracking-[-0.03em]">Account settings</h1>
                 <p class="text-sm text-ink-2">Signed in with {{ $user->provider ? ucfirst($user->provider) : 'email' }} · member since {{ $user->created_at->format('M Y') }}</p>

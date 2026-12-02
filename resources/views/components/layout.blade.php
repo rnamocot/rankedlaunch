@@ -186,11 +186,7 @@
                         </div>
                     </div>
                     <a href="{{ route('dashboard') }}" class="hidden items-center sm:flex" aria-label="Your dashboard">
-                        @if (auth()->user()->avatar)
-                            <img src="{{ auth()->user()->avatar }}" alt="" class="size-8 rounded-full outline outline-1 -outline-offset-1 outline-line">
-                        @else
-                            <span class="grid size-8 place-items-center rounded-full bg-fill text-xs font-semibold">{{ auth()->user()->initials() }}</span>
-                        @endif
+                        <x-avatar :user="auth()->user()" class="size-8 text-xs" />
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="hidden whitespace-nowrap text-sm font-medium text-ink hover:text-ink-2 sm:inline">Sign in</a>

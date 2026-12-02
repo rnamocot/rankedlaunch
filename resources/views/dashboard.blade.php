@@ -20,11 +20,7 @@
         {{-- Sidebar --}}
         <aside class="lg:sticky lg:top-20 lg:self-start">
             <div class="mb-4 hidden items-center gap-3 px-3 lg:flex">
-                @if ($user->avatar)
-                    <img src="{{ $user->avatar }}" alt="" class="size-8 rounded-full">
-                @else
-                    <span class="grid size-8 place-items-center rounded-full bg-fill text-xs font-semibold">{{ $user->initials() }}</span>
-                @endif
+                <x-avatar :user="$user" class="size-8 text-xs" />
                 <span class="min-w-0">
                     <span class="block truncate text-sm font-semibold">{{ $user->name }}</span>
                     <span class="block text-xs text-ink-2">Maker</span>
