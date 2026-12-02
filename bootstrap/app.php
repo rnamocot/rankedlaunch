@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [EnsureNotBanned::class, TrackStreak::class]);
         $middleware->alias(['admin' => EnsureAdmin::class, 'admin.seen' => MarkAdminSectionSeen::class]);
         // Beacons can't send a CSRF token; the click endpoint only bumps a counter.
-        $middleware->preventRequestForgery(except: ['webhooks/*', 'apps/*/click']);
+        $middleware->preventRequestForgery(except: ['webhooks/*', 'apps/*/click', 'email/unsubscribe/*']);
         // New makers who click "Submit" should land on sign-up, not "Welcome back".
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('submit*') ? route('register') : route('login'));
     })

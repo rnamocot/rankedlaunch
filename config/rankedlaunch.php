@@ -39,6 +39,8 @@ return [
     'paid_slots_per_day' => (int) env('RL_PAID_SLOTS_PER_DAY', 5),
     // How many Pro launches the homepage Featured row shows at once (rotates evenly).
     'featured_on_homepage' => 3,
+    // Days after a Free launch goes live before its one-time "go Pro" email is sent.
+    'pro_offer_after_days' => (int) env('RL_PRO_OFFER_AFTER_DAYS', 3),
 
     // Plans (prices in USD cents). variant_id = LemonSqueezy variant for that plan.
     'plans' => [

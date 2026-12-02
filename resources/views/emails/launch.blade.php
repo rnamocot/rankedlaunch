@@ -45,7 +45,7 @@
                                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 16px;">
                                     @foreach ($list as $item)
                                         <tr>
-                                            <td style="vertical-align:top;padding:4px 10px 4px 0;font-size:15px;color:#a3a3a8;">&#9744;</td>
+                                            <td style="vertical-align:top;padding:4px 10px 4px 0;font-size:15px;color:{{ ($benefits ?? false) ? '#f97316' : '#a3a3a8' }};">{!! ($benefits ?? false) ? '&#10003;' : '&#9744;' !!}</td>
                                             <td style="padding:4px 0;font-size:15px;line-height:1.5;color:#3a3a3d;">{{ $item }}</td>
                                         </tr>
                                     @endforeach
@@ -65,6 +65,10 @@
                                 </table>
                             @endisset
 
+                            @isset($outro)
+                                <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#3a3a3d;">{{ $outro }}</p>
+                            @endisset
+
                             <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:8px;"><tr>
                                 <td style="background:#171717;border-radius:10px;">
                                     <a href="{{ $cta[1] }}" style="display:inline-block;padding:12px 20px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">{{ $cta[0] }} &rarr;</a>
@@ -82,6 +86,9 @@
                         <td style="padding:20px 4px 0;font-size:12px;line-height:1.6;color:#a3a3a8;">
                             You’re getting this because you launched {{ $product->name }} on RankedLaunch.<br>
                             <a href="{{ route('home') }}" style="color:#a3a3a8;">rankedlaunch.com</a>
+                            @isset($unsubscribeUrl)
+                                · <a href="{{ $unsubscribeUrl }}" style="color:#a3a3a8;">Unsubscribe from offers</a>
+                            @endisset
                         </td>
                     </tr>
                 </table>

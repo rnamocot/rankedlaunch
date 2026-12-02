@@ -128,7 +128,7 @@
 
             {{-- Upgrade: backlink and visibility (dates are free on every plan) --}}
             @if ($paymentsAvailable && $isFree && ! $product->isListing() && in_array($status, ['pending', 'approved']))
-                <section class="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+                <section id="upgrade" class="card flex scroll-mt-24 flex-col gap-4 p-5 sm:flex-row sm:items-center">
                     <div class="flex-1">
                         <p class="font-semibold">Make this launch help your SEO</p>
                         <p class="mt-0.5 text-sm text-ink-2">

@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Notifications\AwardWon;
 use App\Notifications\LaunchIsLive;
 use App\Services\MakerMailer;
+use App\Services\Payments;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -49,6 +50,8 @@ class SendLaunchEmails extends Command
                 });
         }
 
+        $sent += $this->sendProOffers($mailer);
+
         $reminded = $this->sendLaunchReminders();
 
         // The host's cron only runs this command, so the daily Show HN import rides along once per UTC day.
@@ -65,6 +68,38 @@ class SendLaunchEmails extends Command
         $this->info("Sent {$sent} launch ".str('email')->plural($sent).", {$reminded} launch ".str('reminder')->plural($reminded).'.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * One-time "go Pro" follow-up, a few days after a Free launch went live.
+     * Launches up to a week past that point still get it, so a missed cron run loses nobody.
+     */
+    private function sendProOffers(MakerMailer $mailer): int
+    {
+        if (! app(Payments::class)->available()) {
+            return 0;
+        }
+
+        $sent = 0;
+        $after = (int) config('rankedlaunch.pro_offer_after_days', 3);
+
+        Product::with('user')
+            ->launched()
+            ->where('plan', 'free')
+            ->whereNull('notified_pro_offer_at')
+            ->whereDate('launch_date', '<=', today()->subDays($after))
+            ->whereDate('launch_date', '>=', today()->subDays($after + 7))
+            ->whereHas('user', fn ($user) => $user->where('is_admin', false)->whereNull('marketing_opt_out_at'))
+            ->each(function (Product $product) use ($mailer, &$sent) {
+                // Mark first so a crash mid-run never double-sends.
+                $product->forceFill(['notified_pro_offer_at' => now()])->saveQuietly();
+
+                if ($mailer->send($product, 'pro_offer')) {
+                    $sent++;
+                }
+            });
+
+        return $sent;
     }
 
     /** "Notify me" subscribers hear about launches that went live today. */

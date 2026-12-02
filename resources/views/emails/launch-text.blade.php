@@ -16,6 +16,10 @@
 @endforeach
 
 @endisset
+@isset($outro)
+{{ $outro }}
+
+@endisset
 {{ $cta[0] }}: {{ $cta[1] }}
 @isset($secondary)
 {{ $secondary[0] }}: {{ $secondary[1] }}
@@ -24,3 +28,6 @@
 --
 You're getting this because you launched {{ $product->name }} on RankedLaunch.
 {{ route('home') }}
+@isset($unsubscribeUrl)
+Unsubscribe from offers: {{ $unsubscribeUrl }}
+@endisset

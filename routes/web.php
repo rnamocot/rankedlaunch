@@ -20,6 +20,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\DiscoveryController;
+use App\Http\Controllers\EmailUnsubscribeController;
 use App\Http\Controllers\EngagementController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeaderboardController;
@@ -94,6 +95,10 @@ Route::post('/subscribe', [SubscribeController::class, 'store'])->middleware('th
 Route::post('/webhooks/lemonsqueezy', [CheckoutController::class, 'webhook'])->name('webhooks.lemonsqueezy');
 Route::post('/webhooks/polar', [CheckoutController::class, 'polarWebhook'])->name('webhooks.polar');
 Route::post('/webhooks/paypal', [CheckoutController::class, 'paypalWebhook'])->name('webhooks.paypal');
+
+// Unsubscribe from promotional emails (signed links; POST is one-click, CSRF-exempt in bootstrap/app.php)
+Route::get('/email/unsubscribe/{user}', [EmailUnsubscribeController::class, 'show'])->middleware('signed')->name('email.unsubscribe');
+Route::post('/email/unsubscribe/{user}', [EmailUnsubscribeController::class, 'oneClick'])->middleware('signed');
 // Buyer lands here after approving on PayPal; we capture the money, then send them to their launch.
 Route::get('/checkout/{payment}/paypal', [CheckoutController::class, 'paypalReturn'])->name('checkout.paypal.return');
 
