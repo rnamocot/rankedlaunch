@@ -206,4 +206,16 @@ class ProPlanTest extends TestCase
         $slug = array_key_first(Blog::TOPICS);
         $this->get(route('blog.show', $slug))->assertOk()->assertSee('Pro picks')->assertSee('Shiny Pro');
     }
+
+    public function test_homepage_pro_verified_shelf_lists_pro_launches_only(): void
+    {
+        $this->product('Shelf Pro', ['plan' => 'pro']);
+        $this->product('Shelf Free');
+
+        $html = $this->get('/')->assertOk()->assertSee('Pro verified')->getContent();
+        $shelf = str($html)->after('id="pro-verified"')->before('</section>');
+
+        $this->assertStringContainsString('Shelf Pro', $shelf);
+        $this->assertStringNotContainsString('Shelf Free', $shelf);
+    }
 }

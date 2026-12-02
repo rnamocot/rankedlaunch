@@ -157,6 +157,58 @@
         @endif
     </section>
 
+    {{-- Pro verified: every live Pro launch (a Pro perk), featured ones first --}}
+    @if ($proShelf->isNotEmpty())
+        <section class="mx-auto mt-12 max-w-6xl" aria-labelledby="pro-verified">
+            <div class="ios-section-header px-4 sm:px-6">
+                <h2 id="pro-verified" class="ios-section-title inline-flex items-center gap-2">
+                    Pro verified <x-pro-badge icon-only class="!size-5" />
+                </h2>
+                <a href="{{ route('discover', ['pro' => 1]) }}">See all {{ $proTotal }}</a>
+            </div>
+            <p class="-mt-2 mb-3 px-4 text-sm text-ink-2 sm:px-6">Makers who went Pro. Rankings stay by votes only.</p>
+            <ul class="ios-shelf">
+                @foreach ($proShelf as $product)
+                    <li class="card relative flex w-[17rem] shrink-0 snap-start flex-col gap-3 p-4">
+                        @if ($product->isFeatured())
+                            <span class="absolute top-3 right-3 text-[0.625rem] font-bold uppercase tracking-[0.08em] text-[var(--accent)]">Featured</span>
+                        @endif
+                        <div class="flex items-center gap-3">
+                            <span class="app-icon size-14"><img src="{{ $product->logoUrl() }}" alt="" loading="lazy" width="56" height="56"></span>
+                            <span class="min-w-0">
+                                <a href="{{ route('product', $product) }}" class="flex items-center gap-1.5 font-semibold tracking-[-0.015em] hover:underline hover:decoration-ink-3 hover:underline-offset-4">
+                                    <span class="truncate">{{ $product->name }}</span><x-pro-badge />
+                                </a>
+                                <span class="block truncate text-xs text-ink-2">{{ $product->category?->name ?? 'App' }} · {{ number_format($product->votes_count) }} upvotes</span>
+                            </span>
+                        </div>
+                        <p class="line-clamp-2 min-h-[2.5rem] text-sm leading-snug text-ink-2">{{ $product->tagline }}</p>
+                        <div class="mt-auto flex items-center justify-between gap-2">
+                            @if ($product->user)
+                                <a href="{{ $product->user->profileUrl() }}" class="flex min-w-0 items-center gap-1.5 text-xs text-ink-2 hover:text-ink">
+                                    <x-avatar :user="$product->user" class="size-5 text-[0.5rem]" />
+                                    <span class="truncate">{{ $product->user->name }}</span>
+                                    <x-pro-badge icon-only class="!size-3" />
+                                </a>
+                            @endif
+                            <a href="{{ $product->outboundUrl() }}" target="_blank" rel="{{ $product->linkRel() }}" data-track-click="{{ route('click', $product) }}" class="btn btn-outline btn-sm shrink-0 !rounded-full">
+                                Visit <x-icon name="arrow-up-right" :size="13" :stroke="2" />
+                            </a>
+                        </div>
+                    </li>
+                @endforeach
+                @if ($paymentsAvailable)
+                    <li class="card flex w-[17rem] shrink-0 snap-start flex-col items-center justify-center gap-2 border border-dashed border-line p-4 text-center">
+                        <x-pro-badge size="md" />
+                        <p class="mt-1 font-semibold">Your app here</p>
+                        <p class="text-xs leading-snug text-ink-2">Go Pro for this shelf, a dofollow backlink and a week on the homepage banner.</p>
+                        <a href="{{ route('pricing') }}" class="btn btn-primary btn-sm mt-1">See Pro</a>
+                    </li>
+                @endif
+            </ul>
+        </section>
+    @endif
+
     {{-- Coming up: a horizontal shelf --}}
     @if ($upcoming->isNotEmpty())
         <section class="mx-auto mt-12 max-w-6xl" aria-labelledby="coming-up">

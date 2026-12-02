@@ -34,6 +34,12 @@ class HomeController extends Controller
 
         // Fair rotation, launch-day Pro apps first (see Product::featuredRotation).
         $featuredPool = Product::featuredPool();
+
+        // "Pro verified" shelf: every live Pro launch, the ones featured right now first.
+        $proTotal = Product::live()->pro()->count();
+        $proShelf = $featuredPool->where('plan', 'pro')->whereNull('source')
+            ->concat(Product::live()->pro()->with('category')->whereNotIn('id', $featuredPool->modelKeys())->ranked()->limit(12)->get())
+            ->take(12)->values()->load('user');
         $featured = Product::featuredRotation(pool: $featuredPool);
         $featuredTotal = $featuredPool->count();
         // Sidebar "Featured" card cycles through every featured app, in the same fair order.
@@ -95,7 +101,7 @@ class HomeController extends Controller
 
         $posts = app(Blog::class)->all()->take(3);
 
-        return view('home', compact('posts', 'today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart'));
+        return view('home', compact('posts', 'today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart', 'proShelf', 'proTotal'));
     }
 
     /** One earlier launch day for the homepage feed's "Show more" button. */
