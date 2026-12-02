@@ -89,7 +89,8 @@ class PayPalCheckoutTest extends TestCase
         $this->assertSame('ORDER-9', $payment->provider_order_id);
         Http::assertSent(fn ($request) => str_ends_with($request->url(), '/v2/checkout/orders')
             && $request['purchase_units'][0]['amount']['value'] === number_format($payment->amount / 100, 2, '.', '')
-            && $request['purchase_units'][0]['custom_id'] === (string) $payment->id);
+            && $request['purchase_units'][0]['custom_id'] === (string) $payment->id
+            && $request['payment_source']['paypal']['experience_context']['landing_page'] === 'GUEST_CHECKOUT');
     }
 
     public function test_returning_from_paypal_captures_and_activates_pro(): void

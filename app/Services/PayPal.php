@@ -80,6 +80,8 @@ class PayPal
                             'brand_name' => 'RankedLaunch',
                             'shipping_preference' => 'NO_SHIPPING',
                             'user_action' => 'PAY_NOW',
+                            // Open on the card form so buyers don't think they need a PayPal account.
+                            'landing_page' => 'GUEST_CHECKOUT',
                             'return_url' => route('checkout.paypal.return', $payment),
                             'cancel_url' => $product ? route('launch.hub', $product) : route('pricing'),
                         ],
