@@ -104,9 +104,9 @@ class HomeController extends Controller
 
         $worthALook = Product::worthALook();
 
-        $posts = app(Blog::class)->all()->take(3);
+        $featuredPosts = app(Blog::class)->featured();
 
-        return view('home', compact('posts', 'worthALook', 'today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart', 'proShelf', 'proTotal', 'lastWeekWinners'));
+        return view('home', compact('featuredPosts', 'worthALook', 'today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart', 'proShelf', 'proTotal', 'lastWeekWinners'));
     }
 
     /** One earlier launch day for the homepage feed's "Show more" button. */

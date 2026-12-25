@@ -22,6 +22,7 @@ class DiscoveryController extends Controller
         Disallow: /admin
         Disallow: /dashboard
         Disallow: /submit
+        Disallow: /surprise
         Disallow: /checkout
         Disallow: /webhooks
 
@@ -40,6 +41,7 @@ class DiscoveryController extends Controller
         Disallow: /admin
         Disallow: /dashboard
         Disallow: /submit
+        Disallow: /surprise
         Disallow: /checkout
 
         Sitemap: {$sitemap}
@@ -88,6 +90,6 @@ class DiscoveryController extends Controller
             'today' => Product::live()->whereDate('launch_date', today())->with('category')->ranked()->get()->map($map),
             'this_week' => Product::launchedBetween(today()->startOfWeek(), today())->with('category')->ranked()->limit(30)->get()->map($map),
         ])->header('Cache-Control', 'public, max-age=300')
-          ->header('Access-Control-Allow-Origin', '*');
+            ->header('Access-Control-Allow-Origin', '*');
     }
 }

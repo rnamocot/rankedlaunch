@@ -27,7 +27,7 @@
                 <x-avatar :user="auth()->user()" class="size-10 text-sm" />
             </a>
         @else
-            <a href="{{ route('submit') }}" class="btn btn-secondary btn-sm mb-1.5 shrink-0">Launch</a>
+            <a href="{{ route('submit') }}" class="btn btn-secondary btn-sm mb-1.5 hidden shrink-0 sm:inline-flex">Launch</a>
         @endauth
     </header>
 
@@ -157,6 +157,8 @@
                 <span class="btn btn-primary w-full">Launch your product</span>
             </a>
         @endif
+
+        @include('partials.home-blog')
     </section>
 
     {{-- Find an app: search and the busiest categories --}}
@@ -388,8 +390,6 @@
                     </ul>
                 </section>
             @endif
-
-            <x-blog-sidebar :posts="$posts" />
         </aside>
     </section>
 

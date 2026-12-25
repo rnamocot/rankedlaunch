@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Product;
 use App\Services\Blog;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -12,6 +13,14 @@ use Illuminate\Validation\Rule;
 class DiscoverController extends Controller
 {
     public const SORTS = ['top' => 'Most upvoted', 'new' => 'Newest', 'trending' => 'Trending'];
+
+    /** "Surprise me": a random app from the least-visited recent launches, so quiet apps get the visit. */
+    public function surprise(): RedirectResponse
+    {
+        $product = Product::worthALook(12)->shuffle()->first() ?? Product::live()->inRandomOrder()->first();
+
+        return $product ? redirect()->route('product', $product) : redirect()->route('discover');
+    }
 
     public function index(Request $request, Blog $blog)
     {

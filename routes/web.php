@@ -66,6 +66,7 @@ Route::get('/category/{category}', [CategoryController::class, 'show'])->name('c
 Route::get('/apps/{product}', [ProductController::class, 'show'])->name('product');
 Route::get('/apps/{product}/alternatives', [DiscoverController::class, 'alternatives'])->name('alternatives');
 Route::get('/discover', [DiscoverController::class, 'index'])->name('discover');
+Route::get('/surprise', [DiscoverController::class, 'surprise'])->middleware('throttle:60,1')->name('surprise');
 Route::get('/@{username}', [ProfileController::class, 'show'])->where('username', '[A-Za-z0-9_]{3,30}')->name('profile');
 Route::get('/pricing', fn (Pricing $pricing) => view('pricing', ['plans' => config('rankedlaunch.plans'), 'pricing' => $pricing]))->name('pricing');
 Route::get('/launch', [MakersController::class, 'index'])->name('launch');

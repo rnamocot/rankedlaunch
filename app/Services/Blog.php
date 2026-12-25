@@ -362,6 +362,21 @@ class Blog
     }
 
     /**
+     * Guides for the homepage hero: maker topics only, moving on by one each day so every guide gets a turn.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function featured(int $count = 3): Collection
+    {
+        $pool = $this->all()->whereIn('topic', ['Launch', 'Growth', 'Marketing', 'Product'])->sortBy('slug')->values();
+        $offset = $pool->isEmpty() ? 0 : intdiv(today()->timestamp, 86400) % $pool->count();
+
+        return $pool->slice($offset)->concat($pool->take($offset))->take($count)
+            ->map(fn (array $post): array => $post + ['minutes' => $this->readingMinutes($post)])
+            ->values();
+    }
+
+    /**
      * Topics in display order, with how many posts each has.
      *
      * @return Collection<string, int>

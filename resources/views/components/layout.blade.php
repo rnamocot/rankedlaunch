@@ -23,6 +23,28 @@
         ->map(fn ($items) => $items->map(fn ($c) => ['name' => $c->name, 'url' => route('category', $c->slug)])->all())
         ->all());
 
+    // Header numbers (cached a minute): today's launches and every live app.
+    $header = \Illuminate\Support\Facades\Cache::remember('header-stats:'.today()->toDateString(), 60, fn () => [
+        'today' => \App\Models\Product::launched()->whereDate('launch_date', today())->count(),
+        'apps' => \App\Models\Product::live()->count(),
+    ]);
+    $hoursLeft = (int) floor(now('UTC')->diffInHours(today('UTC')->addDay()));
+
+    $accountLinks = $me ? array_values(array_filter([
+        ['My launches', route('dashboard').'#launches', 'grid'],
+        ['Your upvotes', route('dashboard').'#upvotes', 'chevron-up'],
+        ['Public profile', $me->profileUrl(), 'user'],
+        ['Account settings', route('account'), 'code'],
+        $me->is_admin ? ['Admin', route('admin.index'), 'shield'] : null,
+    ])) : [];
+    // Makers who left checkout, or who only launched for free, get one Pro link in their menu.
+    $proPrompt = match (true) {
+        ! $me || ! $paymentsAvailable => null,
+        $me->payments()->unfinished()->exists() => ['Finish payment', route('dashboard').'#finish-payment'],
+        $me->products()->whereNull('source')->where('plan', 'free')->whereIn('status', ['pending', 'approved'])->exists() => ['Upgrade to Pro', route('pricing')],
+        default => null,
+    };
+
     // Header menus: each has links (icon, title, one-line description) and an optional row of quick links.
     $menus = [
         [
@@ -46,6 +68,7 @@
             'active' => request()->routeIs('discover', 'alternatives', 'category'),
             'links' => [
                 ['All apps', route('discover'), 'grid', 'Browse every launch and listing'],
+                ['Surprise me', route('surprise'), 'eye', 'Open a random app few people have seen'],
             ],
             'categories' => collect($footerCategories)->flatten(1)->take(12)->all(),
         ],
@@ -109,10 +132,17 @@
         <x-promo-marquee :pricing="$pricing" />
     @endif
     <header class="nav-bar sticky top-0 z-40">
-        <div class="mx-auto grid h-15 max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 sm:px-6">
-            <a href="{{ route('home') }}" class="logo-link justify-self-start text-ink" aria-label="RankedLaunch home">
-                <x-logo />
-            </a>
+        <div class="mx-auto grid h-15 max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 sm:gap-6 sm:px-6">
+            <div class="flex min-w-0 items-center gap-4 justify-self-start">
+                <a href="{{ route('home') }}" class="logo-link text-ink" aria-label="RankedLaunch home">
+                    <x-logo />
+                </a>
+                @if ($header['today'] > 0)
+                    <a href="{{ route('home') }}#top-charts" class="hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-fill px-3 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:text-ink xl:inline-flex">
+                        <span class="font-semibold tabular-nums text-ink">{{ $header['today'] }} live today</span> · {{ $hoursLeft > 0 ? $hoursLeft.'h left' : 'last hour' }} to vote
+                    </a>
+                @endif
+            </div>
 
             {{-- Desktop menus: open on hover, focus or click (see [data-nav-menu] in app.js and .nav-menu in app.css) --}}
             <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Main">
@@ -162,9 +192,10 @@
                 @endif
             </nav>
 
-            <div class="col-start-3 flex items-center justify-end gap-3">
-                <a href="{{ route('discover') }}" data-search-open class="grid size-9 place-items-center rounded-full text-ink-2 transition-colors hover:bg-fill hover:text-ink" aria-label="Search" title="Search (Ctrl+K)">
-                    <x-icon name="search" :size="18" />
+            <div class="col-start-3 flex items-center justify-end gap-1.5 sm:gap-3">
+                <a href="{{ route('discover') }}" data-search-open class="hidden size-9 shrink-0 place-items-center rounded-full text-ink-2 transition-colors hover:bg-fill hover:text-ink min-[420px]:grid xl:flex xl:w-44 xl:items-center xl:justify-start xl:gap-2 xl:bg-fill xl:px-3.5" aria-label="Search apps" title="Search (Ctrl+K)">
+                    <x-icon name="search" :size="18" class="shrink-0 xl:!size-4" />
+                    <span class="hidden truncate text-sm xl:inline">Search {{ number_format($header['apps']) }} apps</span>
                 </a>
                 @auth
                     <div class="relative" data-popover>
@@ -186,13 +217,25 @@
                             @endforelse
                         </div>
                     </div>
-                    <a href="{{ route('dashboard') }}" class="hidden items-center sm:flex" aria-label="Your dashboard">
-                        <x-avatar :user="auth()->user()" class="size-8 text-xs" />
-                    </a>
+                    <div class="relative hidden sm:block" data-popover>
+                        <button type="button" class="relative flex items-center rounded-full" data-popover-toggle aria-expanded="false" aria-label="Your account">
+                            <x-avatar :user="$me" class="size-8 text-xs" />
+                            @if ($proPrompt && $proPrompt[0] === 'Finish payment')
+                                <span class="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-[var(--accent)] ring-2 ring-[var(--surface)]"></span>
+                            @endif
+                        </button>
+                        <div hidden data-popover-panel class="card absolute top-11 right-0 z-50 w-60 overflow-hidden p-1.5 !shadow-xl">
+                            <a href="{{ route('dashboard') }}" class="mb-1 block border-b border-line px-3 pt-2 pb-3">
+                                <span class="block truncate text-sm font-semibold">{{ $me->name }}</span>
+                                <span class="block text-xs text-ink-2">Go to dashboard</span>
+                            </a>
+                            @include('partials.account-menu', ['itemClass' => 'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-ink-2 transition-colors hover:bg-fill hover:text-ink'])
+                        </div>
+                    </div>
                 @else
                     <a href="{{ route('login') }}" class="hidden whitespace-nowrap text-sm font-medium text-ink hover:text-ink-2 sm:inline">Sign in</a>
                 @endauth
-                <a href="{{ route('submit') }}" class="btn btn-primary btn-sm hidden sm:inline-flex">Launch your product</a>
+                <a href="{{ route('submit') }}" class="btn btn-primary btn-sm shrink-0" aria-label="Launch your product"><span>Launch<span class="hidden sm:inline"> your product</span></span></a>
                 <button type="button" class="grid size-9 place-items-center rounded-full text-ink lg:hidden" data-menu-toggle="mobile-menu" aria-expanded="false" aria-label="Menu">
                     <x-icon name="menu" :size="20" />
                 </button>
@@ -232,6 +275,7 @@
                 @auth
                     <a href="{{ route('dashboard') }}" class="py-2.5 text-[0.9375rem] font-medium text-ink-2">Dashboard</a>
                     <a href="{{ route('notifications') }}" class="py-2.5 text-[0.9375rem] font-medium text-ink-2">Notifications @if ($unreadCount)<span class="tabular-nums text-[var(--accent)]">{{ $unreadCount }}</span>@endif</a>
+                    @include('partials.account-menu', ['itemClass' => 'flex items-center gap-2.5 py-2.5 text-[0.9375rem] font-medium text-ink-2'])
                 @endauth
             </nav>
             <div class="flex gap-2">
