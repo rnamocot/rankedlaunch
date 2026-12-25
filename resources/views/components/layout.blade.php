@@ -302,7 +302,9 @@
         {{ $slot }}
     </main>
 
-    <footer class="mt-24 border-t border-line">
+    @include('partials.pro-ribbon')
+
+    <footer class="mt-24 border-t border-line" data-site-footer>
         @if ($footerCategories)
             <nav class="mx-auto max-w-[90rem] border-b border-line px-4 py-12 sm:px-6" aria-label="All categories">
                 <div class="flex items-baseline justify-between gap-4">

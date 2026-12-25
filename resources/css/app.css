@@ -2452,3 +2452,46 @@ body.ios main .vote[aria-pressed='true'] {
 .hero-clock .flip-colon {
     height: 2.5rem;
 }
+
+/* Floating Pro ribbon: attached to the left edge, with a notched end */
+.pro-ribbon {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    padding-right: 1.125rem;
+    background: var(--accent);
+    color: #171717;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.875rem) 50%, 100% 100%, 0 100%);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.4s;
+}
+
+.pro-ribbon[data-shown] {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 640px) {
+    .pro-ribbon {
+        bottom: 5rem;
+    }
+}
+
+@media (max-width: 1240px) {
+    body.has-action-bar .pro-ribbon {
+        visibility: hidden;
+        transform: translateX(-100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pro-ribbon,
+    .pro-ribbon[data-shown] {
+        transition: none;
+    }
+}

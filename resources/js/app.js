@@ -1505,3 +1505,35 @@ if (actionBar && mainActions && 'IntersectionObserver' in window) {
         document.body.classList.toggle('has-action-bar', show);
     }).observe(mainActions);
 }
+
+// Pro ribbon: slides in after some scrolling, leaves the footer alone, and stays closed for a week.
+const proRibbon = document.querySelector('[data-pro-ribbon]');
+if (proRibbon) {
+    const KEY = 'pro-ribbon-hidden-until';
+    const footer = document.querySelector('[data-site-footer]');
+    let closed = false;
+    try {
+        closed = Number(localStorage.getItem(KEY)) > Date.now();
+    } catch {
+        // Storage blocked: closing still works for this page.
+    }
+
+    const update = () => {
+        const footerInView = footer && footer.getBoundingClientRect().top < window.innerHeight;
+        const show = !closed && window.scrollY > 500 && !footerInView;
+        proRibbon.toggleAttribute('data-shown', show);
+        proRibbon.inert = !show;
+    };
+
+    proRibbon.querySelector('[data-pro-ribbon-close]').addEventListener('click', () => {
+        closed = true;
+        try {
+            localStorage.setItem(KEY, String(Date.now() + 7 * 86400000));
+        } catch {
+            // See above.
+        }
+        update();
+    });
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+}
