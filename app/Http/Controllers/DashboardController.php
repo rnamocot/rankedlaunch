@@ -127,6 +127,18 @@ class DashboardController extends Controller
         ]);
     }
 
+    /** The maker agrees (or stops agreeing) to have this Pro app's numbers shown publicly. */
+    public function showcase(Request $request, Product $product): RedirectResponse
+    {
+        $this->authorizeOwner($request, $product);
+        abort_unless($product->isPro() && ! $product->isListing(), 403);
+
+        $product->forceFill(['showcase_results' => $request->boolean('share')])->save();
+
+        return redirect(route('launch.hub', $product).'#showcase')
+            ->with('status', $product->showcase_results ? 'Thanks. We may now show your results.' : 'Your results are private again.');
+    }
+
     /** Check the maker's website. Free: once a week. Pro: any time. */
     public function audit(Request $request, Product $product, SiteAudit $audits, Payments $payments): RedirectResponse
     {

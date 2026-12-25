@@ -435,6 +435,8 @@
         </ol>
     </section>
 
+    @include('partials.pro-results')
+
     @if ($paymentsAvailable)
         <x-pro-preview :pricing="$pricing" class="mt-20" />
     @endif

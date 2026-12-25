@@ -55,6 +55,14 @@ Alternatives to a product, where there are enough to compare: {!! url('/apps') !
 - [{!! $line($post['title']) !!}]({!! $post['url'] !!}): {!! $line($post['description']) !!}
 @endforeach
 
+@if (($recaps = app(\App\Services\WeeklyRecap::class)->weeks()->take(8))->isNotEmpty())
+## Weekly recaps
+
+@foreach ($recaps as $recap)
+- [{!! $recap['title'] !!}]({!! $recap['url'] !!}): {!! $recap['total'] !!} launches
+@endforeach
+
+@endif
 ## Categories
 
 @foreach ($categories as $category)

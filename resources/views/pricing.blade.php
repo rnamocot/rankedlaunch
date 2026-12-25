@@ -152,6 +152,8 @@
         </section>
     @endif
 
+    @include('partials.pro-results')
+
     <section class="mx-auto mt-20 max-w-3xl px-4 sm:px-6">
         <h2 class="title-2 mb-5">Questions</h2>
         <div class="card overflow-hidden">

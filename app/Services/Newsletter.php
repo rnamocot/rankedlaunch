@@ -31,7 +31,7 @@ class Newsletter
     /**
      * What an issue contains: launches from the Monday-to-Sunday week before $monday.
      *
-     * @return array{monday: Carbon, launches: Collection<int, Product>, total: int, guide: array<string, mixed>|null, upcoming: int}
+     * @return array{monday: Carbon, launches: Collection<int, Product>, total: int, guide: array<string, mixed>|null, recapUrl: string|null, upcoming: int}
      */
     public function issue(Carbon $monday): array
     {
@@ -42,7 +42,8 @@ class Newsletter
             'monday' => $monday,
             'launches' => (clone $week)->with('category')->ranked()->limit(self::TOP)->get(),
             'total' => $week->count(),
-            'guide' => $this->blog->featured(1)->first(),
+            'guide' => $this->blog->guideOfTheWeek(),
+            'recapUrl' => $monday->gt(today()) || $week->count() < WeeklyRecap::MIN_LAUNCHES ? null : route('blog.weekly', $monday->copy()->subWeek()->toDateString()),
             'upcoming' => Product::upcoming()->whereDate('launch_date', '<', $monday->copy()->addWeek())->count(),
         ];
     }

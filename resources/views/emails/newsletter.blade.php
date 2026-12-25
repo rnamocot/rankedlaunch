@@ -42,6 +42,9 @@
                                     <a href="{{ route('home', ['ref' => 'newsletter']) }}" style="display:inline-block;padding:12px 20px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;">See today’s launches &rarr;</a>
                                 </td>
                             </tr></table>
+                            @if ($recapUrl)
+                                <p style="margin:14px 0 0;font-size:14px;"><a href="{{ $recapUrl }}?ref=newsletter" style="color:#171717;">Read the full weekly recap</a></p>
+                            @endif
                             @if ($upcoming)
                                 <p style="margin:12px 0 0;font-size:13px;color:#6b6b70;">{{ $upcoming }} more {{ $upcoming === 1 ? 'is' : 'are' }} already booked for this week.</p>
                             @endif

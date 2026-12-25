@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Services\ShareImage;
+use App\Services\WeeklyRecap;
 
 class ShareImageController extends Controller
 {
@@ -17,6 +18,14 @@ class ShareImageController extends Controller
     public function site(ShareImage $images)
     {
         return $this->png($images->forSite(), 'rankedlaunch');
+    }
+
+    public function week(string $monday, WeeklyRecap $recaps, ShareImage $images)
+    {
+        $recap = $recaps->weeks()->first(fn (array $week) => $week['monday']->toDateString() === $monday);
+        abort_unless($recap, 404);
+
+        return $this->png($images->forWeek($recap), 'week-'.$monday);
     }
 
     private function png(string $path, string $name)

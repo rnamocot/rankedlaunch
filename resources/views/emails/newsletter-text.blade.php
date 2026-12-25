@@ -11,6 +11,9 @@ Guide of the week: {!! $guide['title'] !!}
 {!! $guide['url'] !!}?ref=newsletter
 
 @endif
+@if ($recapUrl)
+Full weekly recap: {!! $recapUrl !!}?ref=newsletter
+@endif
 See today's launches: {!! route('home', ['ref' => 'newsletter']) !!}
 
 --

@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Services\Blog;
+use App\Services\WeeklyRecap;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 /** Guides for makers: launch platforms, launch day, first users, backlinks and marketing. */
 class BlogController extends Controller
 {
-    public function index(Request $request, Blog $blog): View
+    public function index(Request $request, Blog $blog, WeeklyRecap $recaps): View
     {
         $topics = $blog->topics();
         $topic = $topics->has($request->query('topic')) ? $request->query('topic') : null;
@@ -23,12 +25,25 @@ class BlogController extends Controller
             'filtered' => $topic ? $posts->where('topic', $topic)->values() : null,
             'topics' => $topics,
             'topic' => $topic,
+            'recaps' => $recaps->weeks()->take(3),
+            'scheduled' => $request->user()?->is_admin ? $blog->scheduled() : collect(),
         ]);
     }
 
-    public function show(Blog $blog, string $slug): View
+    /** "Top launches of the week", built from real launches. */
+    public function weekly(string $monday, WeeklyRecap $recaps): View
     {
-        $post = $blog->find($slug);
+        $date = rescue(fn () => Carbon::createFromFormat('!Y-m-d', $monday), report: false);
+        $recap = $date && $date->toDateString() === $monday ? $recaps->find($date) : null;
+        abort_unless($recap, 404);
+
+        return view('blog.weekly', ['recap' => $recap]);
+    }
+
+    public function show(Request $request, Blog $blog, string $slug): View
+    {
+        // Admins can read scheduled guides before they go live.
+        $post = $blog->find($slug) ?? ($request->user()?->is_admin ? $blog->scheduled()->firstWhere('slug', $slug) : null);
         abort_unless($post, 404);
 
         $body = view($post['view'])->render();

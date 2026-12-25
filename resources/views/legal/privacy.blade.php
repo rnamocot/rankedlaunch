@@ -18,6 +18,7 @@
 
     <h2>Sharing</h2>
     <p>We share data only with services that help us run RankedLaunch (hosting, email delivery, payments), and only what they need.</p>
+    <p>If you’re a Pro maker and choose to share your results, we may show your app’s page views, website visits, upvotes and traffic sources publicly. You can stop at any time on your launch page.</p>
     <p>If you message the seller of an app for sale, we give that seller your name, email and message so they can reply.</p>
 
     <h2>Your choices</h2>

@@ -21,6 +21,10 @@ class Blog
         'product-hunt-alternatives' => 'Launch',
         'product-launch-checklist' => 'Launch',
         'how-to-write-a-tagline' => 'Launch',
+        'how-to-launch-on-show-hn' => 'Launch',
+        'where-to-submit-your-ai-tool' => 'Marketing',
+        'get-your-app-mentioned-by-chatgpt' => 'Marketing',
+        'how-to-sell-a-side-project' => 'Growth',
         'how-to-get-first-100-users' => 'Growth',
         'build-in-public-guide' => 'Growth',
         'how-to-find-beta-testers' => 'Growth',
@@ -40,9 +44,73 @@ class Blog
     ];
 
     /**
-     * @var array<int, array{slug: string, title: string, seo_title: string, description: string, excerpt: string, published: string, updated?: string, image_alt: string, faq: array<int, array{0: string, 1: string}>}>
+     * @var array<int, array{slug: string, title: string, seo_title: string, description: string, excerpt: string, published: string, updated?: string, image_alt: string, illustration?: bool, faq: array<int, array{0: string, 1: string}>}>
      */
     private const POSTS = [
+        [
+            'slug' => 'how-to-launch-on-show-hn',
+            'title' => 'How to Launch on Show HN (Without Getting It Wrong)',
+            'seo_title' => 'How to Launch on Show HN: Title, Rules and First Comment',
+            'description' => 'How to launch on Show HN: what the rules allow, how to write the title and first comment, why you should never ask for upvotes, and what to do after you post.',
+            'excerpt' => 'Show HN puts your product in front of people who will really try it. Here is what the rules allow, how to write the title and first comment, and how to handle the day.',
+            'published' => '2026-12-28',
+            'image_alt' => 'Illustration of a ranked list with the top row highlighted in orange',
+            'illustration' => true,
+            'faq' => [
+                ['What is Show HN?', 'Show HN is a section of Hacker News for things you have made that other people can try, such as apps, tools, games and hardware. You post by submitting a story whose title starts with “Show HN”.'],
+                ['Can I ask friends to upvote my Show HN?', 'No. The Show HN guidelines ask you not to have friends upvote or comment. Share your product with them on another day or through another channel instead.'],
+                ['Do I need to remove the sign-up from my app?', 'It is not strictly required, but the guidelines ask you to make trying it easy, ideally without sign-ups or emails. A demo with sample data is a good middle way.'],
+                ['Can I post the same product again?', 'Small updates usually are not enough for a new Show HN. A major overhaul is probably fine.'],
+            ],
+        ],
+        [
+            'slug' => 'where-to-submit-your-ai-tool',
+            'title' => 'Where to Submit Your AI Tool (and Which Directories to Skip)',
+            'seo_title' => 'Where to Submit Your AI Tool: Directories Worth Your Time',
+            'description' => 'Where to submit your AI tool: launch boards, AI directories and communities, how to spot dead directories, when paying makes sense, and a two-week plan.',
+            'excerpt' => 'There are hundreds of AI directories and many are not worth your time. Here is how to pick the few that are, write one good listing, and track what each one sends you.',
+            'published' => '2027-01-04',
+            'image_alt' => 'Illustration of a grid of app tiles with one highlighted in orange',
+            'illustration' => true,
+            'faq' => [
+                ['Where can I submit my AI tool for free?', 'Launch boards such as RankedLaunch have a free plan, and several AI and software directories accept free submissions. Check each site’s own submit page, because the free options change.'],
+                ['How many AI directories should I submit to?', 'Around five that are active and show up in search is a good start. Track the results for a month before you add more.'],
+                ['Are paid AI directory listings worth it?', 'Sometimes. Try the free options first, then pay for one at a time with a tracking link, and compare what it sent you with what a customer is worth.'],
+                ['Do AI directory links help my SEO?', 'A listing on a relevant site with real readers can help people and search engines find you. Buying links only to improve rankings goes against Google’s spam policies.'],
+            ],
+        ],
+        [
+            'slug' => 'get-your-app-mentioned-by-chatgpt',
+            'title' => 'How to Get Your App Mentioned by ChatGPT and Other AI Assistants',
+            'seo_title' => 'How to Get Your App Mentioned by ChatGPT',
+            'description' => 'How to get your app mentioned by ChatGPT, Claude and Perplexity: allow the right crawlers, describe your app clearly, earn mentions and test your results.',
+            'excerpt' => 'More people now ask an AI assistant which app to use. You cannot buy a mention, but you can make your app easy to find, read and describe correctly.',
+            'published' => '2027-01-11',
+            'image_alt' => 'Illustration of a chat window with one line of the answer highlighted in orange',
+            'illustration' => true,
+            'faq' => [
+                ['Can I pay to be recommended by ChatGPT?', 'Nobody can sell you a guaranteed mention in an AI assistant’s answer. You can make your pages easy to find and read, and get described on sites that assistants already use as sources.'],
+                ['Which crawler should I allow for ChatGPT search?', 'OAI-SearchBot. OpenAI uses it for ChatGPT’s search features and says sites that opt out will not be shown in its search answers. GPTBot is a separate crawler used for training.'],
+                ['Do I need an llms.txt file?', 'It is optional. It is a simple text summary of your site for AI tools, but there is no guarantee that any assistant reads it. Clear pages matter more.'],
+                ['How long does it take to show up?', 'It varies. Pages found through live search can appear soon after they are indexed, while a model’s built-in knowledge only changes when a new version is trained.'],
+            ],
+        ],
+        [
+            'slug' => 'how-to-sell-a-side-project',
+            'title' => 'How to Sell a Side Project or Small App',
+            'seo_title' => 'How to Sell a Side Project or Small App',
+            'description' => 'How to sell a side project or small app: what to prepare, how to set a price, where to find buyers, how to avoid scams, and a safe handover checklist.',
+            'excerpt' => 'A working app saves its next owner months, so yours may be worth more than you think. Here is how to prepare it, price it, find a buyer and hand it over safely.',
+            'published' => '2027-01-18',
+            'image_alt' => 'Illustration of an app tile with an orange price tag',
+            'illustration' => true,
+            'faq' => [
+                ['Can I sell an app that makes no money?', 'Yes. Buyers sometimes want the code, the domain or the users. Say clearly that it has no revenue and price it on what it would cost to rebuild.'],
+                ['How much is my side project worth?', 'There is no fixed formula. For a profitable app, start from yearly profit and compare it with recent sales of similar apps. Growth raises the price, and heavy manual work lowers it.'],
+                ['Where can I sell a small app?', 'Start with your own users and companies with similar customers. Marketplaces include Acquire.com, Flippa, Microns and SideProjectors, and makers with a Pro app can list it for sale on RankedLaunch.'],
+                ['How do I get paid safely?', 'Use an escrow service that holds the money until the handover is done. Choose it yourself and type the address in by hand, because fake escrow links are a common scam.'],
+            ],
+        ],
         [
             'slug' => 'product-hunt-alternatives',
             'title' => 'Product Hunt Alternatives: 15 Places to Launch Your Startup in 2026',
@@ -331,11 +399,37 @@ class Blog
     ];
 
     /**
-     * All posts, newest first.
+     * All published posts, newest first. Posts with a future date go live by themselves at 00:00 UTC that day.
      *
      * @return Collection<int, array<string, mixed>>
      */
     public function all(): Collection
+    {
+        return $this->everything()->reject(fn (array $post) => $post['published']->isFuture())->values();
+    }
+
+    /**
+     * Written but not out yet, next one first. Only admins can open these.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function scheduled(): Collection
+    {
+        return $this->everything()->filter(fn (array $post) => $post['published']->isFuture())->reverse()->values();
+    }
+
+    /** The guide for this week's newsletter: a new one if it came out in the last week, otherwise the daily pick. */
+    public function guideOfTheWeek(): ?array
+    {
+        $newest = $this->all()->first();
+
+        return $newest && $newest['published']->gte(today()->subDays(6)) ? $newest : $this->featured(1)->first();
+    }
+
+    /**
+     * @return Collection<int, array<string, mixed>>
+     */
+    private function everything(): Collection
     {
         return collect(self::POSTS)
             ->map(fn (array $post): array => $this->hydrate($post))

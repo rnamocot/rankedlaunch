@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Product;
 use GdImage;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -16,10 +17,13 @@ use Throwable;
 class ShareImage
 {
     private const W = 1200;
+
     private const H = 630;
+
     private const S = 2; // supersampling factor
 
     private string $bold;
+
     private string $medium;
 
     public function __construct()
@@ -52,6 +56,18 @@ class ShareImage
             subtitle: 'Climb the ranks. A daily launch board for indie makers.',
             eyebrow: null,
             footer: 'rankedlaunch.com',
+            logo: null,
+        ));
+    }
+
+    /** @param  array{title: string, range: string, total: int, monday: Carbon}  $recap */
+    public function forWeek(array $recap): string
+    {
+        return $this->cached('og/week-'.$recap['monday']->format('Ymd').'-'.$recap['total'].'.png', fn () => $this->render(
+            title: 'Top launches of the week',
+            subtitle: $recap['range'],
+            eyebrow: 'Weekly recap',
+            footer: number_format($recap['total']).' new apps',
             logo: null,
         ));
     }

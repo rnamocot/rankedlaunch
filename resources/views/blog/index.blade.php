@@ -74,6 +74,31 @@
             </div>
         @endunless
 
+        @if (! $topic && $recaps->isNotEmpty())
+            <section id="weekly" class="mt-12 scroll-mt-24" data-reveal>
+                <h2 class="group-header"><span>Weekly top launches</span></h2>
+                <ul class="grid gap-4 md:grid-cols-3">
+                    @foreach ($recaps as $recap)
+                        <li><a href="{{ $recap['url'] }}" class="card card-hover flex h-full flex-col p-5">
+                            <span class="font-bold leading-snug tracking-[-0.015em]">{{ $recap['title'] }}</span>
+                            <span class="mt-2 text-sm text-ink-2">{{ $recap['summary'] }}</span>
+                        </a></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        @if ($scheduled->isNotEmpty())
+            <section class="mt-12">
+                <h2 class="group-header"><span>Scheduled guides</span><span class="text-[0.8125rem] font-normal text-ink-2">Only you can see this</span></h2>
+                <ul class="card overflow-hidden">
+                    @foreach ($scheduled as $post)
+                        <li class="list-row" style="--inset: 1rem"><a href="{{ $post['url'] }}" class="flex items-center gap-4 px-4 py-3 text-sm hover:bg-surface-2"><span class="min-w-0 flex-1 truncate font-medium">{{ $post['title'] }}</span><span class="shrink-0 text-ink-2">{{ $post['published']->format('D, M j') }}</span></a></li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         {{-- Topic filter and the grid --}}
         <nav class="-mx-4 mt-12 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Topics" id="topics">
             <a href="{{ route('blog.index') }}#topics" @if(! $topic) aria-current="page" @endif class="discover-cat">All guides <span class="discover-count">{{ $posts->count() }}</span></a>

@@ -75,10 +75,12 @@ Route::get('/pricing', fn (Pricing $pricing) => view('pricing', ['plans' => conf
 Route::get('/launch', [MakersController::class, 'index'])->name('launch');
 Route::view('/how-it-works', 'how-it-works')->name('how-it-works');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
+Route::get('/blog/weekly/{monday}', [BlogController::class, 'weekly'])->where('monday', '\d{4}-\d{2}-\d{2}')->name('blog.weekly');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
 Route::post('/apps/{product}/vote/remember', [VoteController::class, 'remember'])->middleware('throttle:30,1')->name('vote.remember');
 Route::post('/apps/{product}/click', [ProductController::class, 'click'])->middleware('throttle:30,1')->name('click');
 Route::get('/og.png', [ShareImageController::class, 'site'])->name('og.site');
+Route::get('/og/week/{monday}.png', [ShareImageController::class, 'week'])->where('monday', '\d{4}-\d{2}-\d{2}')->name('og.week');
 Route::get('/og/{product}.png', [ShareImageController::class, 'product'])->name('og.product');
 Route::get('/badge/{product}.svg', [BadgeController::class, 'show'])->name('badge');
 Route::get('/badge/{product}.png', [BadgeController::class, 'png'])->name('badge.png');
@@ -134,6 +136,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/{product}/date', [DashboardController::class, 'reschedule'])->name('launch.date');
     Route::post('/dashboard/{product}/date', [DashboardController::class, 'updateDate'])->middleware('throttle:10,1')->name('launch.reschedule');
     Route::post('/dashboard/{product}/audit', [DashboardController::class, 'audit'])->middleware('throttle:6,1')->name('launch.audit');
+    Route::post('/dashboard/{product}/showcase', [DashboardController::class, 'showcase'])->middleware('throttle:20,1')->name('launch.showcase');
     Route::post('/dashboard/{product}/sale', [SaleController::class, 'store'])->middleware('throttle:20,1')->name('sale.store');
     Route::post('/dashboard/{product}/sale/sold', [SaleController::class, 'sold'])->name('sale.sold');
     Route::delete('/dashboard/{product}/sale', [SaleController::class, 'destroy'])->name('sale.destroy');

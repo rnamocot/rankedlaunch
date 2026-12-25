@@ -12,6 +12,9 @@
     @foreach (app(\App\Services\Blog::class)->all() as $post)
     <url><loc>{{ $post['url'] }}</loc><lastmod>{{ $post['updated']->toAtomString() }}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
     @endforeach
+    @foreach (app(\App\Services\WeeklyRecap::class)->weeks() as $recap)
+    <url><loc>{{ $recap['url'] }}</loc><changefreq>monthly</changefreq></url>
+    @endforeach
     <url><loc>{{ route('about') }}</loc><changefreq>yearly</changefreq></url>
     <url><loc>{{ route('terms') }}</loc><changefreq>yearly</changefreq></url>
     <url><loc>{{ route('privacy') }}</loc><changefreq>yearly</changefreq></url>

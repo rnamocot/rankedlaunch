@@ -134,6 +134,10 @@
             {{-- Pro analytics (or a locked preview on Free) --}}
             @include('partials.launch-analytics')
 
+            @if ($product->isPro() && ! $product->isListing() && $live)
+                @include('partials.share-results')
+            @endif
+
             {{-- Upgrade: backlink and visibility (dates are free on every plan) --}}
             @if ($paymentsAvailable && $isFree && ! $product->isListing() && in_array($status, ['pending', 'approved']))
                 <section id="upgrade" class="card flex scroll-mt-24 flex-col gap-4 p-5 sm:flex-row sm:items-center">

@@ -1,4 +1,4 @@
-<x-layout :title="$post['seo_title']" :description="$post['description']" :image="$post['image']" og-type="article">
+<x-layout :title="$post['seo_title']" :description="$post['description']" :image="$post['image']" og-type="article" :noindex="$post['published']->isFuture()">
     <x-slot:head>
         <meta property="article:published_time" content="{{ $post['published']->toAtomString() }}">
         <meta property="article:modified_time" content="{{ $post['updated']->toAtomString() }}">
@@ -46,6 +46,9 @@
             <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-1 hover:text-ink"><x-icon name="chevron-left" :size="15" :stroke="2" /> All guides</a>
         </nav>
 
+        @if ($post['published']->isFuture())
+            <p class="mt-6 rounded-2xl bg-fill px-4 py-3 text-sm"><strong>Only you can see this.</strong> It goes live by itself on {{ $post['published']->format('l, F j, Y') }}.</p>
+        @endif
         <header class="intro mt-6">
             <a href="{{ route('blog.index', ['topic' => $post['topic']]) }}#topics" class="blog-topic">{{ $post['topic'] }}</a>
             <h1 class="large-title mt-3">{{ $post['title'] }}</h1>
@@ -61,7 +64,7 @@
 
         <figure class="mt-8">
             <img src="{{ $post['image'] }}" alt="{{ $post['image_alt'] }}" width="1600" height="900" class="card aspect-[16/9] w-full object-cover" fetchpriority="high">
-            <figcaption class="mt-2 text-right text-xs text-ink-3">Photo: <a href="https://unsplash.com/" rel="noopener" target="_blank" class="hover:text-ink-2">Unsplash</a></figcaption>
+            @unless ($post['illustration'] ?? false)<figcaption class="mt-2 text-right text-xs text-ink-3">Photo: <a href="https://unsplash.com/" rel="noopener" target="_blank" class="hover:text-ink-2">Unsplash</a></figcaption>@endunless
         </figure>
 
         @if (count($toc) > 2)

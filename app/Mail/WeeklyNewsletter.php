@@ -18,7 +18,7 @@ class WeeklyNewsletter extends Mailable
     use Queueable, SerializesModels;
 
     /**
-     * @param  array{monday: Carbon, launches: Collection<int, Product>, total: int, guide: array<string, mixed>|null, upcoming: int}  $issue
+     * @param  array{monday: Carbon, launches: Collection<int, Product>, total: int, guide: array<string, mixed>|null, recapUrl: string|null, upcoming: int}  $issue
      */
     public function __construct(public array $issue, public string $unsubscribeUrl) {}
 

@@ -42,6 +42,7 @@ class Product extends Model
             'audit' => 'array',
             'audited_at' => 'datetime',
             'followers_notified_at' => 'datetime',
+            'showcase_results' => 'boolean',
         ];
     }
 
