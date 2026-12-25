@@ -2,7 +2,9 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\LaunchEmail;
 use App\Models\LaunchReminder;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Notifications\AwardWon;
 use App\Notifications\LaunchIsLive;
@@ -21,7 +23,8 @@ class SendLaunchEmails extends Command
 {
     public function handle(MakerMailer $mailer): int
     {
-        $sent = 0;
+        // Before this run's own emails, so a failure below waits an hour before its retry.
+        $sent = $mailer->retryFailed();
 
         // [email type, launch date, tracking column]
         $batches = [
@@ -50,6 +53,7 @@ class SendLaunchEmails extends Command
                 });
         }
 
+        $sent += $this->sendCheckoutReminders($mailer);
         $sent += $this->sendProOffers($mailer);
 
         $reminded = $this->sendLaunchReminders();
@@ -70,34 +74,82 @@ class SendLaunchEmails extends Command
         return self::SUCCESS;
     }
 
+    /** One email to makers who opened checkout and left, once they've had a few hours to come back by themselves. */
+    private function sendCheckoutReminders(MakerMailer $mailer): int
+    {
+        if (! config('rankedlaunch.checkout_reminders') || ! app(Payments::class)->available()) {
+            return 0;
+        }
+
+        return Payment::unfinished()->with('product.user')
+            ->where('created_at', '<=', now()->subHours(3))
+            ->whereHas('product', fn ($product) => $product->whereNull('checkout_reminded_at'))
+            ->whereHas('user', fn ($user) => $user->where('is_admin', false)->whereNull('banned_at')->whereNull('marketing_opt_out_at'))
+            ->oldest('id')->get()
+            // One per maker per run, even if they tried with several apps.
+            ->unique('user_id')->take(config('rankedlaunch.pro_offers.per_run'))
+            ->filter(function (Payment $payment) use ($mailer): bool {
+                // Mark first so a crash mid-run never double-sends. Counts as an offer, so the next Pro email keeps its distance.
+                $payment->product->forceFill(['checkout_reminded_at' => now(), 'notified_pro_offer_at' => now()])->saveQuietly();
+
+                return $mailer->send($payment->product, 'checkout_reminder');
+            })
+            ->count();
+    }
+
     /**
-     * One-time "go Pro" follow-up, a few days after a Free launch went live.
-     * Launches up to a week past that point still get it, so a missed cron run loses nobody.
+     * The "go Pro" sequence after a Free launch: one email per step in pro_offers.days, never two
+     * offers to the same maker within gap_days, and a capped number per run. Only to confirmed
+     * addresses: bounces from mistyped ones are what gets a sender marked as spam.
      */
     private function sendProOffers(MakerMailer $mailer): int
     {
-        if (! app(Payments::class)->available()) {
+        $config = config('rankedlaunch.pro_offers');
+
+        if (! $config['enabled'] || ! app(Payments::class)->available()) {
             return 0;
         }
 
         $sent = 0;
-        $after = (int) config('rankedlaunch.pro_offer_after_days', 3);
+        $attempted = 0;
+        $emailedUsers = [];
 
-        Product::with('user')
-            ->launched()
-            ->where('plan', 'free')
-            ->whereNull('notified_pro_offer_at')
-            ->whereDate('launch_date', '<=', today()->subDays($after))
-            ->whereDate('launch_date', '>=', today()->subDays($after + 7))
-            ->whereHas('user', fn ($user) => $user->where('is_admin', false)->whereNull('marketing_opt_out_at'))
-            ->each(function (Product $product) use ($mailer, &$sent) {
+        foreach (LaunchEmail::PROMOTIONAL as $step => $type) {
+            $after = $config['days'][$step];
+
+            $due = Product::with('user')
+                ->launched()
+                ->where('plan', 'free')
+                ->where('pro_offers_sent', $step)
+                ->whereDate('launch_date', '<=', today()->subDays($after))
+                // The first offer only makes sense soon after launch; a week's slack covers missed cron runs.
+                ->when($step === 0, fn ($query) => $query->whereDate('launch_date', '>=', today()->subDays($after + 7)))
+                // Later ones keep their spacing even if the previous email went out late.
+                ->when($step > 0, fn ($query) => $query->where('notified_pro_offer_at', '<=', now()->subDays($after - $config['days'][$step - 1])))
+                ->whereHas('user', fn ($user) => $user->where('is_admin', false)->whereNotNull('email_verified_at')->whereNull('banned_at')->whereNull('marketing_opt_out_at')
+                    ->whereDoesntHave('products', fn ($products) => $products->where('notified_pro_offer_at', '>', now()->subDays($config['gap_days']))))
+                ->orderBy('launch_date')
+                ->get();
+
+            foreach ($due as $product) {
+                if ($attempted >= $config['per_run']) {
+                    return $sent;
+                }
+
+                if (isset($emailedUsers[$product->user_id])) {
+                    continue;
+                }
+
                 // Mark first so a crash mid-run never double-sends.
-                $product->forceFill(['notified_pro_offer_at' => now()])->saveQuietly();
+                $product->forceFill(['notified_pro_offer_at' => now(), 'pro_offers_sent' => $step + 1])->saveQuietly();
+                $emailedUsers[$product->user_id] = true;
+                $attempted++;
 
-                if ($mailer->send($product, 'pro_offer')) {
+                if ($mailer->send($product, $type)) {
                     $sent++;
                 }
-            });
+            }
+        }
 
         return $sent;
     }

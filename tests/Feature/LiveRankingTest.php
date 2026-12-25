@@ -99,6 +99,20 @@ class LiveRankingTest extends TestCase
             ->assertDontSee('data-rank-live', false);
     }
 
+    public function test_worth_a_look_gives_every_quiet_launch_a_turn(): void
+    {
+        foreach (range(1, 5) as $i) {
+            $this->launch("Quiet{$i}", 0)->forceFill(['launch_date' => today()->subDays(3), 'views_count' => $i])->save();
+        }
+        $this->launch('Listing', 0)->update(['launch_date' => today()->subDay(), 'source' => 'hn', 'source_id' => '1']);
+
+        $start = Carbon::parse('2026-11-18 12:00');
+        $seen = collect(range(0, 4))->flatMap(fn (int $turn) => Product::worthALook(2, $start->copy()->addMinutes($turn * 10))->pluck('name'));
+
+        $this->assertEqualsCanonicalizing(['Quiet1', 'Quiet2', 'Quiet3', 'Quiet4', 'Quiet5'], $seen->unique()->values()->all());
+        $this->get('/')->assertOk()->assertSee('Worth a look');
+    }
+
     public function test_live_feed_is_ranked_and_reflects_new_votes(): void
     {
         $a = $this->launch('Alpha', 5);

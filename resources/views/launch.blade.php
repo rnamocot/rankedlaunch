@@ -106,7 +106,7 @@
             @foreach ([
                 ['Submit in two minutes', 'Name, link, tagline, logo. Screenshots if you have them.'],
                 ['List now or pick a day', 'Already live? Go on today’s board. Launching soon? Choose any open day. Both are free.'],
-                ['We review it', 'A real person checks every listing, usually within 24 hours. Spam never makes the board.'],
+                ['We review it', 'Every listing is checked first, and a person looks at anything unclear, usually within 24 hours.'],
                 ['Launch day', 'You go live at the start of your launch day. Share your page, collect votes, climb the ranks.'],
                 ['Keep the results', 'Your page, backlink and badge stay up for good. The stats keep counting.'],
             ] as $i => [$title, $text])
@@ -125,7 +125,7 @@
     {{-- Free vs Pro --}}
     <section class="mx-auto mt-24 max-w-3xl px-4 sm:px-6">
         <h2 class="section-title" data-reveal>Free or paid?</h2>
-        <p class="mx-auto mt-2 max-w-md text-center text-ink-2">Both launch on the day you choose. Pro adds a backlink that helps your SEO and puts you in front of every visitor for a week.</p>
+        <p class="mx-auto mt-2 max-w-md text-center text-ink-2">Both launch on the day you choose. Pro adds a backlink that helps your SEO and puts you in front of every visitor for {{ config('rankedlaunch.plans.pro.featured_days', 7) }} days.</p>
 
         <div class="tray mt-10" data-reveal><div class="card overflow-hidden text-sm">
             <div class="grid grid-cols-[1fr_5.5rem_5.5rem] items-center px-5 py-3 text-xs font-semibold text-ink-2 sm:grid-cols-[1fr_8rem_8rem]">
@@ -136,7 +136,7 @@
                 ['Ranked on the daily board', true, true],
                 ['Launch stats, share kit and badges', true, true],
                 ['Dofollow backlink (SEO value)', false, true],
-                ['Featured on the homepage for 7 days', false, true],
+                ['Featured on the homepage for '.config('rankedlaunch.plans.pro.featured_days', 7).' days', false, true],
                 ['Pinned at the top of your category', false, true],
                 ['Shown first in Discover', false, true],
                 ['Live without a review wait', false, true],

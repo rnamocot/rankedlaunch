@@ -29,7 +29,7 @@ class Intelligence
         $paid = (clone $products)->where('plan', '!=', 'free')->whereIn('status', ['pending', 'approved'])->count();
         $approved = (clone $products)->where('status', 'approved')->count();
         $liveProducts = (clone $products)->live()->get();
-        $top3 = $liveProducts->filter(fn (Product $p) => $p->launch_date->lt(today()) && $p->dailyRank() <= Product::AWARD_TOP)->count();
+        $top3 = $liveProducts->filter(fn (Product $p) => $p->votes_count > 0 && $p->launch_date->lt(today()) && $p->dailyRank() <= Product::AWARD_TOP)->count();
 
         return [
             'days' => $days,
@@ -73,7 +73,7 @@ class Intelligence
             $add('action', 'Emails aren’t being delivered', 'Mail is set to “log”, so makers get no emails. Add your email provider to .env.', 'Check system', route('admin.system'));
         }
 
-        $failedEmails = ActivityLog::where('type', 'email')->where('created_at', '>=', now()->subDay())->where('message', 'like', 'FAILED%')->count();
+        $failedEmails = ActivityLog::where('type', 'email')->where('created_at', '>=', now()->subDay())->where('message', 'like', 'FAILED%')->whereNull('meta->retried_at')->count();
         if ($failedEmails) {
             $add('action', "{$failedEmails} ".str('email')->plural($failedEmails).' failed in the last 24 hours', 'Makers may have missed reminders. Check your mail settings.', 'See activity', route('admin.activity', ['type' => 'email']));
         }
@@ -134,6 +134,11 @@ class Intelligence
             $rate < 10
                 ? $add('watch', "Only {$rate}% of submissions pay", 'Most makers choose free. Try a stronger launch offer, or show the backlink’s SEO value more clearly.', 'Settings', route('admin.settings'))
                 : $add('good', "{$rate}% of submissions pay", 'Healthy paid conversion over the last 30 days.');
+        }
+
+        $unfinished = Payment::unfinished()->distinct()->count('user_id');
+        if ($unfinished) {
+            $add('action', "{$unfinished} ".str('person')->plural($unfinished).' stopped at payment', 'They opened checkout in the last 14 days but didn’t pay. A short personal email asking what went wrong works best.', 'See who', route('admin.payments', ['status' => 'pending']));
         }
 
         // --- Queue capacity ---------------------------------------------------

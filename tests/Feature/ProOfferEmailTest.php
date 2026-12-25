@@ -50,6 +50,68 @@ class ProOfferEmailTest extends TestCase
         $this->assertNotNull($due->fresh()->notified_pro_offer_at);
     }
 
+    public function test_free_launches_get_three_spaced_offers_and_then_none(): void
+    {
+        Mail::fake();
+        $this->launch('Sequence App', ['launch_date' => today()]);
+
+        $sentOnDay = [];
+        for ($day = 1; $day <= 40; $day++) {
+            $this->travel(1)->days();
+            $before = Mail::sent(LaunchEmail::class)->count();
+            $this->artisan('launches:send-emails');
+            foreach (Mail::sent(LaunchEmail::class)->slice($before) as $mail) {
+                $sentOnDay[$day] = $mail->type;
+            }
+        }
+
+        $this->assertSame([3 => 'pro_offer', 10 => 'pro_offer_2', 24 => 'pro_offer_3'], $sentOnDay);
+    }
+
+    public function test_offers_stop_when_the_maker_upgrades_or_the_setting_is_off(): void
+    {
+        Mail::fake();
+        $second = ['launch_date' => today()->subDays(10), 'notified_pro_offer_at' => now()->subDays(8), 'pro_offers_sent' => 1];
+        $this->launch('Upgraded', ['plan' => 'pro'] + $second);
+        $this->launch('Waiting', $second);
+        config(['rankedlaunch.pro_offers.enabled' => false]);
+
+        $this->artisan('launches:send-emails');
+        Mail::assertNothingSent();
+
+        config(['rankedlaunch.pro_offers.enabled' => true]);
+        $this->artisan('launches:send-emails');
+        Mail::assertSent(LaunchEmail::class, 1);
+        Mail::assertSent(LaunchEmail::class, fn (LaunchEmail $mail) => $mail->product->name === 'Waiting' && $mail->type === 'pro_offer_2');
+    }
+
+    public function test_a_maker_with_several_apps_gets_one_offer_and_unconfirmed_addresses_get_none(): void
+    {
+        Mail::fake();
+        $first = $this->launch('First App');
+        $this->launch('Second App', ['user_id' => $first->user_id]);
+        $this->launch('Unconfirmed App', ['user_id' => User::factory()->unverified()->create()->id]);
+
+        $this->artisan('launches:send-emails');
+        $this->artisan('launches:send-emails');
+
+        Mail::assertSent(LaunchEmail::class, 1);
+    }
+
+    public function test_offers_are_capped_per_run(): void
+    {
+        Mail::fake();
+        config(['rankedlaunch.pro_offers.per_run' => 2]);
+        foreach (['One', 'Two', 'Three'] as $name) {
+            $this->launch($name);
+        }
+
+        $this->artisan('launches:send-emails');
+        Mail::assertSent(LaunchEmail::class, 2);
+        $this->artisan('launches:send-emails');
+        Mail::assertSent(LaunchEmail::class, 3);
+    }
+
     public function test_pro_offer_email_shows_the_makers_numbers_and_upgrade_link(): void
     {
         $product = $this->launch('Numbers App', ['views_count' => 321]);

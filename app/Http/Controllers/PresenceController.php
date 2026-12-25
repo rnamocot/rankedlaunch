@@ -7,6 +7,7 @@ use App\Models\Comment;
 use App\Models\LaunchReminder;
 use App\Models\Product;
 use App\Models\Vote;
+use App\Services\SiteTraffic;
 use App\Services\VisitorTracker;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,8 +18,9 @@ use Illuminate\Support\Facades\Cache;
 /** Live visitor counts and the homepage "Happening now" stream. */
 class PresenceController extends Controller
 {
-    public function ping(Request $request, VisitorTracker $tracker): JsonResponse
+    public function ping(Request $request, VisitorTracker $tracker, SiteTraffic $traffic): JsonResponse
     {
+        $traffic->record($request);
         $visitorId = $tracker->visitorId($request);
 
         return response()->json($tracker->ping($request, $visitorId))

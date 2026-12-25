@@ -11,13 +11,13 @@
     $left = $pricing->promoRemaining();
     $items = [
         "<strong>{$promo['label']}</strong> · {$plan} for <strong>{$now}</strong> <s>{$was}</s>",
-        "Only <strong>{$left} of {$promo['limit']}</strong> spots left",
+        $pricing->promoClaimed() ? "Only <strong>{$left} of {$promo['limit']}</strong> spots left" : "For the first <strong>{$promo['limit']}</strong> makers",
         'List today or pick any launch day, <strong>free</strong>',
         "Dofollow backlink for {$now}, one-time",
         'Claim a spot →',
     ];
 @endphp
-<a href="{{ route('submit') }}" class="promo-marquee group relative block overflow-hidden border-b border-line bg-ink text-on-ink" aria-label="{{ $promo['label'] }}: {{ $plan }} for {{ $now }} instead of {{ $was }}, {{ $left }} spots left. Claim a spot.">
+<a href="{{ route('pricing') }}" class="promo-marquee group relative block overflow-hidden border-b border-line bg-ink text-on-ink" aria-label="{{ $promo['label'] }}: {{ $plan }} for {{ $now }} instead of {{ $was }}, {{ $left }} spots left. Claim a spot.">
     <div class="promo-track flex w-max items-center py-2 text-[0.8125rem]" aria-hidden="true">
         {{-- Two identical halves so the loop is seamless --}}
         @for ($copy = 0; $copy < 2; $copy++)

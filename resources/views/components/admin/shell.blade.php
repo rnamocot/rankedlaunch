@@ -5,6 +5,7 @@
         ['Overview', 'admin.index', 'chart', null],
         ['Analytics', 'admin.analytics', 'eye', null],
         ['Products', 'admin.products.*', 'grid', $badges['products'], 'admin.products.index', 'waiting for review'],
+        ['Auto-approved', 'admin.auto-approved', 'check', $badges['auto_approved'], 'admin.auto-approved', 'new automatic approvals'],
         ['Users', 'admin.users.*', 'users', $badges['users'], 'admin.users.index', 'new sign-ups'],
         ['Pro customers', 'admin.pro', 'trophy', null],
         ['Payments', 'admin.payments*', 'medal', $badges['payments'], 'admin.payments', 'new payments'],
@@ -19,7 +20,7 @@
     ];
 @endphp
 <x-layout :title="'Admin · '.$title" :noindex="true">
-    <div class="mx-auto grid grid-cols-1 max-w-7xl gap-8 px-4 pt-8 sm:px-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <div class="mx-auto grid grid-cols-1 max-w-[90rem] gap-8 px-4 pt-8 sm:px-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
         {{-- Sidebar (desktop) / scrollable tabs (mobile) --}}
         <aside class="lg:sticky lg:top-20 lg:self-start">
             <p class="mb-3 hidden px-3 text-xs font-semibold text-ink-2 lg:block">Admin</p>

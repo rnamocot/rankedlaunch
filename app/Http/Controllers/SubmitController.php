@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Services\LaunchScheduler;
+use App\Services\ListingReviewer;
 use App\Services\MakerMailer;
 use App\Services\Payments;
 use App\Services\PayPal;
@@ -59,14 +60,25 @@ class SubmitController extends Controller
         return redirect()->route('submit.plan', $product);
     }
 
-    public function update(Request $request, Product $product)
+    public function update(Request $request, Product $product, ListingReviewer $reviewer)
     {
         $this->authorizeOwner($request, $product);
         abort_if($product->isLive(), 403);
 
         $product->fill($this->validated($request, logoRequired: false));
         $this->storeFiles($request, $product);
+
+        // An automatic approval only covers what was checked: look again after an edit.
+        $wasAutoApproved = $product->auto_approved_at && $product->status === 'approved' && $product->plan === 'free';
+        if ($wasAutoApproved && config('rankedlaunch.review_listings')) {
+            $product->forceFill(['status' => 'pending', 'auto_approved_at' => null]);
+        }
         $product->save();
+        $reviewer->review($product, notify: ! $wasAutoApproved);
+
+        if ($wasAutoApproved && $product->status === 'pending') {
+            return redirect()->route('dashboard')->with('status', 'Changes saved. We’ll review them before launch day.');
+        }
 
         return $product->status === 'draft'
             ? redirect()->route('submit.plan', $product)
@@ -94,7 +106,7 @@ class SubmitController extends Controller
         ]);
     }
 
-    public function choosePlan(Request $request, Product $product, LaunchScheduler $scheduler, Payments $payments, Pricing $pricing)
+    public function choosePlan(Request $request, Product $product, LaunchScheduler $scheduler, Payments $payments, Pricing $pricing, ListingReviewer $reviewer)
     {
         $this->authorizeOwner($request, $product);
         abort_unless(in_array($product->status, ['draft', 'awaiting_payment', 'pending']), 403);
@@ -131,15 +143,21 @@ class SubmitController extends Controller
             $product->launch_date = $date;
             $product->status = $review ? 'pending' : 'approved';
             $product->save();
+            $approved = $reviewer->review($product);
 
             if ($firstBooking) {
                 ActivityLog::record('booking', $date->isToday()
                     ? "{$product->name} was listed for today"
                     : "{$product->name} booked a free launch for {$date->format('M j')}", $product);
-                app(MakerMailer::class)->send($product, 'booked');
+                // An automatic approval already sent "approved", which has the same details.
+                if (! $approved) {
+                    app(MakerMailer::class)->send($product, 'booked');
+                }
             }
 
             $message = match (true) {
+                $approved && $date->isToday() => "{$product->name} is approved and live on today’s board.",
+                $approved => "{$product->name} is approved and launches {$date->format('M j, Y')}.",
                 ! $review && $date->isToday() => "{$product->name} is live on today’s board.",
                 ! $review => "{$product->name} is booked for {$date->format('M j, Y')}.",
                 $date->isToday() => "{$product->name} is submitted. It goes on today’s board as soon as it’s approved.",
@@ -160,19 +178,23 @@ class SubmitController extends Controller
     }
 
     /**
-     * Upgrade a Free launch that's already booked or live to Pro. Keeps its launch date;
+     * Upgrade a Free launch that's already booked or live to Pro, or pick up a checkout that was never finished.
+     * Keeps its launch date;
      * the featured week starts on launch day, or today if it already launched.
      */
     public function upgrade(Request $request, Product $product, LaunchScheduler $scheduler, Payments $payments, Pricing $pricing): RedirectResponse
     {
         $this->authorizeOwner($request, $product);
-        abort_unless($product->plan === 'free' && ! $product->isListing() && in_array($product->status, ['pending', 'approved']), 403);
+        abort_unless($product->plan === 'free' && ! $product->isListing() && in_array($product->status, ['awaiting_payment', 'pending', 'approved']), 403);
 
         if (! $payments->available() && ! $request->user()->unusedProCredit()) {
             return back()->withErrors(['plan' => 'Pro is coming soon.']);
         }
 
-        $launchDate = $product->launch_date ?? today();
+        $launchDate = $product->launch_date ?? $product->requested_launch_date ?? today();
+        if ($product->status === 'awaiting_payment') {
+            $launchDate = $launchDate->max(today());
+        }
 
         if ($launchDate->isFuture() && ! $scheduler->available($launchDate, 'pro', $product)) {
             return back()->withErrors(['plan' => 'Pro spots for your launch day are taken. Change your launch date, then upgrade.']);

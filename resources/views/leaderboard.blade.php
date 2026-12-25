@@ -4,7 +4,7 @@
         $rest = $makers->slice(3)->values();
     @endphp
 
-    <section class="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
+    <section class="mx-auto max-w-[90rem] px-4 pt-12 pb-8 sm:px-6">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h1 class="large-title">Makers</h1>
@@ -18,7 +18,7 @@
         </div>
     </section>
 
-    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="mx-auto grid max-w-[90rem] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section data-reveal>
             <h2 class="group-header"><span>Top makers</span><span class="text-[0.8125rem] font-normal text-ink-2">Upvotes on their launches</span></h2>
 
@@ -119,7 +119,7 @@
     </div>
 
     {{-- Everyone who has signed up, newest first --}}
-    <section id="members" class="mx-auto mt-14 max-w-6xl scroll-mt-24 px-4 sm:px-6" data-reveal>
+    <section id="members" class="mx-auto mt-14 max-w-[90rem] scroll-mt-24 px-4 sm:px-6" data-reveal>
         <h2 class="group-header">
             <span>All members</span>
             <span class="text-[0.8125rem] font-normal text-ink-2">{{ number_format($members->total()) }} {{ Str::plural('member', $members->total()) }} · newest first</span>

@@ -19,6 +19,7 @@ class AdminBadges
 {
     /** Route name pattern that marks a section as seen when opened. */
     public const SECTIONS = [
+        'auto_approved' => 'admin.auto-approved',
         'users' => 'admin.users.index',
         'payments' => 'admin.payments',
         'subscribers' => 'admin.subscribers.index',
@@ -26,7 +27,7 @@ class AdminBadges
     ];
 
     /**
-     * @return array{products: int, drafts: int, awaiting_payment: int, users: int, payments: int, subscribers: int, chat: int}
+     * @return array{products: int, auto_approved: int, drafts: int, awaiting_payment: int, users: int, payments: int, subscribers: int, chat: int}
      */
     public function for(User $admin): array
     {
@@ -35,6 +36,7 @@ class AdminBadges
 
         return [
             'products' => (int) ($statusCounts['pending'] ?? 0),
+            'auto_approved' => Product::where('status', 'approved')->where('auto_approved_at', '>', $this->seenAt($admin, 'auto_approved'))->count(),
             'drafts' => (int) ($statusCounts['draft'] ?? 0),
             'awaiting_payment' => (int) ($statusCounts['awaiting_payment'] ?? 0),
             'users' => User::where('created_at', '>', $this->seenAt($admin, 'users'))->count(),

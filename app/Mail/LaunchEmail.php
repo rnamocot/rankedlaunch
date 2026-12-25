@@ -18,13 +18,13 @@ use Illuminate\Support\Str;
 
 /**
  * Every email a maker gets about one launch.
- * Types: booked, approved, rejected, tomorrow, live, results, and the promotional pro_offer.
+ * Types: booked, approved, rejected, tomorrow, live, results, the promotional pro_offer sequence and checkout_reminder.
  */
 class LaunchEmail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public const TYPES = ['booked', 'approved', 'rejected', 'tomorrow', 'live', 'results', 'pro_offer'];
+    public const TYPES = ['booked', 'approved', 'rejected', 'tomorrow', 'live', 'results', ...self::OPTIONAL];
 
     /** Set by forRecipient() for admin previews and test sends. */
     public ?User $recipient = null;
@@ -36,8 +36,11 @@ class LaunchEmail extends Mailable
         return new Envelope(subject: $this->copy()['subject']);
     }
 
-    /** Promotional emails people can opt out of. Launch-lifecycle emails are transactional. */
-    public const PROMOTIONAL = ['pro_offer'];
+    /** Promotional emails people can opt out of, in the order they are sent. Launch-lifecycle emails are transactional. */
+    public const PROMOTIONAL = ['pro_offer', 'pro_offer_2', 'pro_offer_3'];
+
+    /** Everything with an unsubscribe link. */
+    public const OPTIONAL = [...self::PROMOTIONAL, 'checkout_reminder'];
 
     /**
      * One-click unsubscribe headers (RFC 8058) on promotional emails, which Gmail and Yahoo
@@ -77,7 +80,7 @@ class LaunchEmail extends Mailable
     {
         $user = $this->recipient ?? $this->product->user;
 
-        if (! in_array($this->type, self::PROMOTIONAL) || ! $user) {
+        if (! in_array($this->type, self::OPTIONAL) || ! $user) {
             return null;
         }
 
@@ -156,6 +159,9 @@ class LaunchEmail extends Mailable
             ],
             'results' => $this->resultsContent($hub),
             'pro_offer' => $this->proOfferContent($hub),
+            'pro_offer_2' => $this->proAnalyticsContent($hub),
+            'pro_offer_3' => $this->proLastCallContent($hub),
+            'checkout_reminder' => $this->checkoutReminderContent($hub),
         };
     }
 
@@ -163,7 +169,7 @@ class LaunchEmail extends Mailable
     {
         $p = $this->product;
         $rank = $p->dailyRank();
-        $won = $rank && $rank <= Product::AWARD_TOP;
+        $won = $rank && $rank <= Product::AWARD_TOP && $p->votes_count > 0;
 
         return [
             'subject' => $won ? "{$p->name} finished #{$rank} Product of the Day" : "Your launch results for {$p->name}",
@@ -189,12 +195,8 @@ class LaunchEmail extends Mailable
     private function proOfferContent(string $hub): array
     {
         $p = $this->product;
-        $pricing = app(Pricing::class);
-        $price = Pricing::dollars($pricing->priceFor('pro'));
         $days = config('rankedlaunch.plans.pro.featured_days', 7);
-        $offer = $pricing->isPromoPlan('pro')
-            ? "Launch offer: {$price} instead of ".Pricing::dollars($pricing->regularPrice('pro')).", {$pricing->promoRemaining()} ".Str::plural('spot', $pricing->promoRemaining()).' left. One-time, no subscription.'
-            : "{$price}, one-time. No subscription.";
+        $offer = $this->offerLine();
 
         return [
             'subject' => "Give {$p->name} a second launch week",
@@ -220,6 +222,88 @@ class LaunchEmail extends Mailable
             'cta' => ["Upgrade {$p->name} to Pro", $hub.'#upgrade'],
             'secondary' => ['Compare Free and Pro', route('pricing')],
         ];
+    }
+
+    /** Second offer: leads with analytics rather than repeating the first. */
+    private function proAnalyticsContent(string $hub): array
+    {
+        $p = $this->product;
+        $views = number_format($p->views_count).' '.Str::plural('view', $p->views_count);
+
+        return [
+            'subject' => "Where do {$p->name}’s visitors come from?",
+            'preheader' => 'See the sites, devices and days behind your numbers.',
+            'heading' => 'Know what’s sending you visitors',
+            'lines' => [
+                ($p->views_count ? "{$p->name} has had {$views} on RankedLaunch so far. " : '').'Pro shows you where your visitors come from, so you know which channel is worth your next post:',
+            ],
+            'benefits' => true,
+            'list' => [
+                'Traffic sources by name: Google, X, Reddit, Hacker News and other sites',
+                'Your own channels, using ?ref= links you can put anywhere',
+                'Page views and site visits for every day, with week-on-week change',
+                config('rankedlaunch.plans.pro.featured_days', 7).' days featured on the homepage, your category and Discover',
+            ],
+            'outro' => $this->offerLine().' Pro never changes your rank: rankings stay by votes only.',
+            'cta' => ['See what Pro adds', $hub.'#upgrade'],
+            'secondary' => ['Compare Free and Pro', route('pricing')],
+        ];
+    }
+
+    /** Third and last offer: short, and says it is the last. */
+    private function proLastCallContent(string $hub): array
+    {
+        $p = $this->product;
+        $days = config('rankedlaunch.plans.pro.featured_days', 7);
+
+        return [
+            'subject' => "One last note about {$p->name}",
+            'preheader' => 'This is the last email about upgrading this launch.',
+            'heading' => "Bring {$p->name} back to the homepage",
+            'lines' => [
+                "Upgrading puts {$p->name} back on the homepage for {$days} days, starting the day you upgrade, and turns on full analytics.",
+                $this->offerLine(),
+                "This is the last email we’ll send about upgrading {$p->name}. Your page, votes and badge stay up either way.",
+            ],
+            'cta' => ["Upgrade {$p->name} to Pro", $hub.'#upgrade'],
+            'secondary' => ['Compare Free and Pro', route('pricing')],
+        ];
+    }
+
+    /** They opened checkout and left. Helpful first: what happened, how to finish, and the free way out. */
+    private function checkoutReminderContent(string $hub): array
+    {
+        $p = $this->product;
+        $waiting = $p->status === 'awaiting_payment';
+
+        return [
+            'subject' => "Your Pro upgrade for {$p->name} isn’t finished",
+            'preheader' => 'You haven’t been charged. You can pick up where you left off.',
+            'heading' => 'Pick up where you left off',
+            'lines' => array_filter([
+                "You started upgrading {$p->name} to Pro, but the payment didn’t go through. You haven’t been charged.",
+                $waiting ? "{$p->name} won’t launch until you pay or switch it to Free, so it’s worth a minute now." : null,
+            ]),
+            'benefits' => true,
+            'list' => [
+                config('rankedlaunch.plans.pro.featured_days', 7).' days featured on the homepage, your category and Discover',
+                'Analytics that show where your visitors come from',
+                'A Pro badge on your launch and profile, and a dofollow link',
+            ],
+            'outro' => $this->offerLine().' If we don’t approve your app, you get a full refund. Did something go wrong at checkout? Reply and tell us.',
+            'cta' => ['Finish payment', $hub.'#finish-payment'],
+            'secondary' => $waiting ? ['Launch free instead', route('submit.plan', $p)] : ['Compare Free and Pro', route('pricing')],
+        ];
+    }
+
+    private function offerLine(): string
+    {
+        $pricing = app(Pricing::class);
+        $price = Pricing::dollars($pricing->priceFor('pro'));
+
+        return $pricing->isPromoPlan('pro')
+            ? "Launch offer: {$price} instead of ".Pricing::dollars($pricing->regularPrice('pro')).", {$pricing->promoRemaining()} ".Str::plural('spot', $pricing->promoRemaining()).' left. One-time, no subscription.'
+            : "{$price}, one-time. No subscription.";
     }
 
     private function upsellLine(): ?string

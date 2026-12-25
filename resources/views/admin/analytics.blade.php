@@ -1,8 +1,9 @@
-<x-admin.shell title="Analytics" :subtitle="'Traffic, sign-ups and launches · last '.$days.' days'">
+@php($periodLabel = \App\Http\Controllers\Admin\AnalyticsController::PERIODS[$period])
+<x-admin.shell title="Analytics" :subtitle="'Traffic, sign-ups and launches · '.$periodLabel">
     <x-slot:actions>
-        <nav class="segmented" aria-label="Period">
-            @foreach (\App\Http\Controllers\Admin\AnalyticsController::PERIODS as $period)
-                <a href="{{ route('admin.analytics', ['days' => $period]) }}" @if($days === $period) aria-current="page" @endif>{{ $period }} days</a>
+        <nav class="segmented max-w-full overflow-x-auto" aria-label="Period">
+            @foreach (\App\Http\Controllers\Admin\AnalyticsController::PERIODS as $key => $label)
+                <a href="{{ route('admin.analytics', ['period' => $key]) }}" @if($period === (string) $key) aria-current="page" @endif>{{ $label }}</a>
             @endforeach
         </nav>
     </x-slot:actions>
@@ -18,23 +19,30 @@
         @endforeach
     </dl>
 
+    @include('admin.partials.traffic-sources')
+
     {{-- Charts --}}
     <div class="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" data-reveal>
         @foreach ($charts as $title => [$series, $format])
-            <x-admin.bar-chart :title="$title" :series="$series" :format="$format" :period="'Last '.$days.' days'" />
+            <x-admin.bar-chart :title="$title" :series="$series" :format="$format" :period="$chartPeriod" />
         @endforeach
     </div>
 
     <div class="mt-8 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {{-- Top apps --}}
         <section data-reveal>
-            <h2 class="group-header"><span>Most viewed apps</span><span class="text-xs font-normal text-ink-2">Last {{ $days }} days</span></h2>
+            <h2 class="group-header"><span>Most viewed apps</span><span class="text-xs font-normal text-ink-2">{{ $periodLabel }}</span></h2>
             <ol class="card overflow-hidden">
                 @forelse ($topProducts as $i => $product)
                     <li class="list-row flex items-center gap-3 px-4 py-3" style="--inset: 4.5rem">
                         <span class="w-4 text-sm font-semibold tabular-nums">{{ $i + 1 }}</span>
                         <span class="app-icon size-9"><img src="{{ $product->logoUrl() }}" alt="" loading="lazy"></span>
-                        <a href="{{ route('admin.products.edit', $product) }}" class="min-w-0 flex-1 truncate text-sm font-semibold">{{ $product->name }}</a>
+                        <span class="min-w-0 flex-1">
+                            <a href="{{ route('admin.products.edit', $product) }}" class="block truncate text-sm font-semibold">{{ $product->name }}</a>
+                            @if ($productSources = $appSources['products'][$product->id] ?? [])
+                                <span class="block truncate text-xs text-ink-2">From {{ collect($productSources)->map(fn ($n, $source) => $source.' '.number_format($n))->implode(', ') }}</span>
+                            @endif
+                        </span>
                         <span class="meta flex shrink-0 tabular-nums">
                             <span>{{ number_format($product->period_views) }} views</span>
                             <span>{{ number_format($product->period_clicks) }} clicks</span>

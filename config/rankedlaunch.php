@@ -21,6 +21,8 @@ return [
     // Listings and launches. Every plan can list today or pick any future date.
     // When true, new listings wait for admin approval; when false they go live instantly.
     'review_listings' => (bool) env('RL_REVIEW_LISTINGS', true),
+    // With review on: Free listings that pass every automatic check skip the queue (see ListingReviewer).
+    'auto_approve' => (bool) env('RL_AUTO_APPROVE', true),
     'max_days_ahead' => 90,
     // Anonymous global chat ("Maker lounge") on public pages.
     'chat_enabled' => (bool) env('RL_CHAT_ENABLED', true),
@@ -39,8 +41,20 @@ return [
     'paid_slots_per_day' => (int) env('RL_PAID_SLOTS_PER_DAY', 5),
     // How many Pro launches the homepage Featured row shows at once (rotates evenly).
     'featured_on_homepage' => 3,
-    // Days after a Free launch goes live before its one-time "go Pro" email is sent.
-    'pro_offer_after_days' => (int) env('RL_PRO_OFFER_AFTER_DAYS', 3),
+    /*
+     * "Go Pro" emails after a Free launch: one on each of these days after launch, then never again.
+     * They stop when the maker upgrades or unsubscribes. per_run caps each hourly run so a backlog
+     * goes out slowly; gap_days is the least time between two offers to the same maker (any app).
+     */
+    // One email to people who opened checkout and left, a few hours later.
+    'checkout_reminders' => true,
+
+    'pro_offers' => [
+        'enabled' => (bool) env('RL_PRO_OFFERS', true),
+        'days' => [3, 10, 24],
+        'gap_days' => 3,
+        'per_run' => (int) env('RL_PRO_OFFERS_PER_RUN', 5),
+    ],
 
     // Plans (prices in USD cents). variant_id = LemonSqueezy variant for that plan.
     'plans' => [
@@ -59,12 +73,13 @@ return [
             'price' => 3900,
             'variant_id' => env('LEMONSQUEEZY_VARIANT_PRO'),
             'featured_days' => 7,
+            // :days is replaced with featured_days (see Pricing::features).
             'features' => [
                 'Everything in Free',
                 'Dofollow backlink that stays (SEO value)',
-                'Featured on the homepage for 7 days, first on launch day',
-                'Pinned at the top of your category for 7 days',
-                'Shown first in Discover for 7 days',
+                'Featured on the homepage for :days days, first on launch day',
+                'Pinned at the top of your category for :days days',
+                'Shown first in Discover for :days days',
                 '“Featured” label next to your launch',
                 'Pro badge on your launch and maker profile, for good',
                 'Blue verified seal next to your name',

@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
 use Tests\TestCase;
 
 class SocialButtonsTest extends TestCase
@@ -27,5 +30,19 @@ class SocialButtonsTest extends TestCase
         $this->followingRedirects()->get('/auth/github/redirect')
             ->assertSee('sign-in isn’t available yet', false)
             ->assertDontSee('Add its keys');
+    }
+
+    public function test_sign_in_works_with_a_very_long_avatar_url(): void
+    {
+        config(['services.google.client_id' => 'abc']);
+        $avatar = 'https://lh3.googleusercontent.com/a/'.str_repeat('x', 900);
+        Socialite::fake('google', (new SocialiteUser)->map(['id' => '1', 'name' => 'Long Avatar', 'email' => 'long@example.com', 'avatar' => $avatar]));
+
+        $this->get('/auth/google/callback')->assertRedirect('/dashboard');
+
+        $this->assertAuthenticated();
+        $this->assertSame($avatar, auth()->user()->avatar);
+        // SQLite ignores column lengths, so check the type MySQL enforces.
+        $this->assertSame('text', Schema::getColumnType('users', 'avatar'));
     }
 }

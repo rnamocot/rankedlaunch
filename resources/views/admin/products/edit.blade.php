@@ -75,6 +75,17 @@
 
         {{-- Side panel --}}
         <aside class="space-y-8">
+            @if ($product->status === 'pending' && $product->review_notes)
+                <section>
+                    <h2 class="group-header">Why it’s waiting for you</h2>
+                    <ul class="card overflow-hidden text-sm">
+                        @foreach ($product->review_notes as $note)
+                            <li class="list-row px-4 py-2.5">{{ $note }}</li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
             <section>
                 <h2 class="group-header">Performance</h2>
                 <dl class="card overflow-hidden text-sm">

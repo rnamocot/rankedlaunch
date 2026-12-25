@@ -42,6 +42,16 @@ class AwardsTest extends TestCase
         $this->assertNull($today->fresh()->award());
     }
 
+    public function test_a_launch_without_upvotes_wins_nothing(): void
+    {
+        $day = today()->subWeek()->toDateString();
+        $quiet = $this->launch('Quiet App', 0, $day);
+        $this->assertSame([], $quiet->awards());
+
+        $voted = $this->launch('Voted App', 1, today()->subWeeks(3)->toDateString());
+        $this->assertContains('#1 Day', array_column($voted->awards(), 'short'));
+    }
+
     public function test_winners_page_and_award_ribbons_render(): void
     {
         $winner = $this->launch('Ribbon App', 40, today()->subWeek()->toDateString());

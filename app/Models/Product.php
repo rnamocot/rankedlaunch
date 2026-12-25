@@ -34,6 +34,9 @@ class Product extends Model
             'requested_launch_date' => 'date',
             'featured_until' => 'datetime',
             'is_dofollow' => 'boolean',
+            'review_notes' => 'array',
+            'auto_approved_at' => 'datetime',
+            'checkout_reminded_at' => 'datetime',
         ];
     }
 
@@ -143,6 +146,27 @@ class Product extends Model
         $first = $rotate($launchDay, $count);
 
         return $first->concat($rotate($others, $count - $first->count()))->values();
+    }
+
+    /**
+     * "Worth a look": launches from the last 60 days that the fewest people have opened, so quiet
+     * launches keep getting seen. The set moves on every 10 minutes until each one has had a turn.
+     *
+     * @return Collection<int, Product>
+     */
+    public static function worthALook(int $count = 8, ?Carbon $now = null): Collection
+    {
+        $now ??= now();
+        $pool = static::launchedBetween(today()->subDays(60), today()->subDay())
+            ->with('category')->orderBy('views_count')->orderBy('id')->limit($count * 4)->get();
+
+        if ($pool->count() <= $count) {
+            return $pool;
+        }
+
+        $offset = intdiv($now->timestamp, 600) * $count % $pool->count();
+
+        return $pool->slice($offset)->concat($pool->take($offset))->take($count)->values();
     }
 
     /**

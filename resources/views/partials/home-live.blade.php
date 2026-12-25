@@ -6,7 +6,7 @@
     $typeIcons = ['vote' => 'chevron-up', 'comment' => 'message', 'launch' => 'arrow-up-right', 'scheduled' => 'calendar', 'waiting' => 'bell', 'save' => 'bookmark', 'listed' => 'plus'];
     $iconSvgs = collect($typeIcons)->map(fn ($icon) => view('components.icon', ['name' => $icon, 'size' => 14, 'stroke' => 2])->render())->all();
 @endphp
-<section class="mx-auto mt-24 max-w-6xl px-4 sm:px-6" data-reveal>
+<section class="mx-auto mt-24 max-w-[90rem] px-4 sm:px-6" data-reveal>
     <div class="mx-auto max-w-2xl text-center">
         <p class="inline-flex items-center gap-2 text-sm font-medium text-ink-2"><span class="live-dot" aria-hidden="true"></span> Live on RankedLaunch</p>
         <h2 class="section-title mt-3">Happening right now</h2>

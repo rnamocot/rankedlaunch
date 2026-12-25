@@ -21,13 +21,13 @@
         ]" />
     </x-slot:head>
 
-    <section class="intro mx-auto max-w-7xl px-4 pt-10 pb-8 sm:px-6">
+    <section class="intro mx-auto max-w-[90rem] px-4 pt-10 pb-8 sm:px-6">
         <p class="story-eyebrow">Discover</p>
         <h1 class="mt-1.5 text-[2rem] font-bold leading-tight tracking-[-0.03em] sm:text-[2.5rem]">Find the right tool.</h1>
         <p class="mt-1.5 max-w-lg text-ink-2">New software from independent makers, ranked by the people who use it.</p>
     </section>
 
-    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+    <div class="mx-auto grid max-w-[90rem] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         {{-- Category sidebar (desktop) / scrollable chips (mobile) --}}
         <aside class="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pb-4" aria-label="Categories">
             <nav class="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:mx-0 lg:block lg:space-y-5 lg:overflow-visible lg:px-0">

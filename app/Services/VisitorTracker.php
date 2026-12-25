@@ -53,7 +53,7 @@ class VisitorTracker
         return preg_match('/^[A-Za-z0-9]{32}$/', $id) ? $id : Str::random(32);
     }
 
-    private function isBot(Request $request): bool
+    public function isBot(Request $request): bool
     {
         return (bool) preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|curl|wget|headless|lighthouse/i', (string) $request->userAgent());
     }

@@ -82,7 +82,7 @@ class HomeController extends Controller
             'live' => ['Here right now', $visitors['live']],
             'today' => ['Visitors today', $visitors['today']],
             'launches' => ['Launching today', $today->count()],
-            'upvotes' => ['Upvotes today', Vote::where('created_at', '>=', today())->count()],
+            'clicks' => ['Visits sent to apps', (int) Product::live()->sum('clicks_count')],
             'apps' => ['All apps', Product::live()->count()],
             'members' => ['Members', User::whereNull('banned_at')->where('email', 'not like', '%'.User::PLACEHOLDER_DOMAIN)->count()],
         ];
@@ -99,12 +99,14 @@ class HomeController extends Controller
 
         // "All apps": every live product (launches and directory listings), newest first,
         // so the homepage never looks empty on a day without launches.
-        $allApps = Product::live()->with($with)->withCount('comments')->latest('launch_date')->latest('id')->limit(20)->get();
+        $allApps = Product::live()->with($with)->withCount('comments')->latest('launch_date')->latest('id')->limit(24)->get();
         $allAppsTotal = Product::live()->count();
+
+        $worthALook = Product::worthALook();
 
         $posts = app(Blog::class)->all()->take(3);
 
-        return view('home', compact('posts', 'today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart', 'proShelf', 'proTotal', 'lastWeekWinners'));
+        return view('home', compact('posts', 'worthALook', 'today', 'yesterday', 'nextDay', 'featured', 'featuredTotal', 'week', 'categories', 'pulse', 'heroStats', 'weekLabel', 'featuredSpot', 'spotlight', 'upcoming', 'upcomingTotal', 'remindedIds', 'topMakers', 'activity', 'logoStrip', 'siteTotals', 'allApps', 'allAppsTotal', 'weekChart', 'monthChart', 'proShelf', 'proTotal', 'lastWeekWinners'));
     }
 
     /** One earlier launch day for the homepage feed's "Show more" button. */

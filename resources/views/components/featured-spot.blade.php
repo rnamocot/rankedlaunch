@@ -7,7 +7,7 @@
     a halo on the logo and a thin progress line for the auto-advance (.featured-spot in app.css).
     With no featured apps it's an honest "this spot is open" card, never a fake app.
 --}}
-@php($getFeatured = 'mailto:'.config('rankedlaunch.contact_email').'?subject='.rawurlencode('Feature my app on RankedLaunch'))
+@php($getFeatured = $paymentsAvailable ? route('pricing') : 'mailto:'.config('rankedlaunch.contact_email').'?subject='.rawurlencode('Feature my app on RankedLaunch'))
 <section {{ $attributes->merge(['class' => 'card featured-spot relative overflow-visible px-4 pt-9 pb-3']) }} data-featured-spot aria-roledescription="carousel" aria-label="Featured apps">
     <span class="featured-glow" aria-hidden="true"><span></span></span>
     <span class="featured-ribbon">Featured</span>

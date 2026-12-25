@@ -4,12 +4,12 @@
         $week = collect(range(1, 7))->map(fn ($i) => today()->addDays($i));
     @endphp
 
-    <section class="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
+    <section class="mx-auto max-w-[90rem] px-4 pt-12 pb-8 sm:px-6">
         <h1 class="large-title">Upcoming</h1>
         <p class="mt-3 max-w-2xl text-ink-2">Launches scheduled for the coming days. Tap <span class="font-medium text-ink">Notify me</span> and we’ll tell you when one goes live, so you can be among the first to try it and vote.</p>
     </section>
 
-    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="mx-auto grid max-w-[90rem] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0 space-y-10">
             @forelse ($days as $date => $products)
                 @php($day = \Illuminate\Support\Carbon::parse($date))

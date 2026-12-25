@@ -27,7 +27,7 @@
                         <td class="px-4 py-3">@if($pay->user)<a href="{{ route('admin.users.show', $pay->user) }}" class="hover:underline">{{ $pay->user->email }}</a>@endif</td>
                         <td class="px-4 py-3">{{ config("rankedlaunch.plans.{$pay->plan}.name") }}{{ $pay->is_promo ? ' · offer' : '' }}</td>
                         <td class="px-4 py-3 text-right font-semibold tabular-nums">{{ \App\Services\Pricing::dollars($pay->amount) }}</td>
-                        <td class="px-4 py-3"><span class="{{ $pay->status === 'paid' ? 'font-medium' : 'text-ink-2' }}">{{ ucfirst($pay->status) }}</span><br><span class="text-xs text-ink-2">{{ $pay->provider }}{{ $pay->provider_order_id ? ' · '.$pay->provider_order_id : '' }}</span></td>
+                        <td class="px-4 py-3"><span class="{{ $pay->status === 'paid' ? 'font-medium' : 'text-ink-2' }}">{{ ucfirst($pay->status) }}</span><br><span class="text-xs text-ink-2">{{ $pay->provider }}{{ $pay->provider_order_id ? ' · '.$pay->provider_order_id : '' }}</span>@if ($pay->status === 'pending' && $pay->product?->checkout_reminded_at)<br><span class="text-xs text-ink-2">Reminder sent {{ $pay->product->checkout_reminded_at->format('M j') }}</span>@endif</td>
                         <td class="px-4 py-3 text-right">
                             @if ($pay->status === 'paid')
                                 <form method="POST" action="{{ route('admin.payments.refund', $pay) }}" class="flex flex-col items-end gap-1.5">

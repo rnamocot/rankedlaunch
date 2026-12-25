@@ -1213,15 +1213,24 @@ if ('IntersectionObserver' in window && !reducedMotion) {
 // Presence: check in now and every 30s while the tab is visible; update every live number on the page.
 (() => {
     let timer;
+    // The first check-in also says how this visit arrived (Admin → Analytics).
+    const query = new URLSearchParams(location.search);
+    let arrival = JSON.stringify({
+        path: location.pathname,
+        referrer: document.referrer,
+        ref: query.get('ref') ?? query.get('utm_source'),
+    });
     const ping = async () => {
         if (document.visibilityState !== 'visible') return;
         try {
             const response = await fetch('/presence', {
                 method: 'POST',
-                headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
+                headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json', 'Content-Type': 'application/json' },
                 credentials: 'same-origin',
+                body: arrival,
             });
             if (!response.ok) return;
+            arrival = undefined;
             const stats = await response.json();
             document.querySelectorAll('[data-presence]').forEach((el) => {
                 const value = stats[el.dataset.presence];
@@ -1249,6 +1258,18 @@ if ('IntersectionObserver' in window && !reducedMotion) {
         }
     });
 })();
+
+// A logo that fails to load becomes a plain tile instead of the browser's broken-image icon.
+const hideBrokenLogo = (img) => {
+    img.style.visibility = 'hidden';
+    img.parentElement.classList.add('app-icon-missing');
+};
+document.addEventListener('error', (event) => {
+    if (event.target instanceof HTMLImageElement && event.target.matches('.app-icon img')) hideBrokenLogo(event.target);
+}, true);
+document.querySelectorAll('.app-icon img').forEach((img) => {
+    if (img.complete && img.currentSrc && !img.naturalWidth) hideBrokenLogo(img);
+});
 
 // Relative times ("3m ago") that stay fresh.
 const timeAgo = (iso) => {

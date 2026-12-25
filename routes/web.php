@@ -163,6 +163,7 @@ Route::middleware(['auth', 'admin', 'admin.seen'])->prefix('admin')->name('admin
     Route::get('/products/{product}/edit', [App\Http\Controllers\Admin\ProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{product}', [App\Http\Controllers\Admin\ProductController::class, 'update'])->name('products.update');
     Route::delete('/products/{product}', [App\Http\Controllers\Admin\ProductController::class, 'destroy'])->name('products.destroy');
+    Route::get('/auto-approved', [App\Http\Controllers\Admin\ProductController::class, 'index'])->name('auto-approved');
     Route::post('/products/{product}/approve', [App\Http\Controllers\Admin\ProductController::class, 'approve'])->name('approve');
     Route::post('/products/{product}/reject', [App\Http\Controllers\Admin\ProductController::class, 'reject'])->name('reject');
     Route::post('/products/{product}/feature', [App\Http\Controllers\Admin\ProductController::class, 'feature'])->name('feature');

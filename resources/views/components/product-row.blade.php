@@ -31,6 +31,11 @@
             </span>
         </a>
 
+        @if ($product->isLive())
+            <a href="{{ $product->outboundUrl() }}" target="_blank" rel="{{ $product->linkRel() }}" data-track-click="{{ route('click', $product) }}" class="btn btn-outline btn-sm hidden shrink-0 !rounded-full md:inline-flex" aria-label="Visit {{ $product->name }}">
+                Visit <x-icon name="arrow-up-right" :size="13" :stroke="2" />
+            </a>
+        @endif
         <x-vote-button :product="$product" :voted-ids="$votedIds" />
     </div>
 </li>

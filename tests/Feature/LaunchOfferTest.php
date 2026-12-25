@@ -39,12 +39,13 @@ class LaunchOfferTest extends TestCase
         config(['rankedlaunch.promo.limit' => 2, 'rankedlaunch.paid_slots_per_day' => 100]);
         $user = User::factory()->create();
 
-        $this->get('/pricing')->assertSee('$20')->assertSee('$39')->assertSee('2 of 2 left');
+        $this->get('/pricing')->assertSee('$20')->assertSee('$39')->assertSee('for the first 2 makers')->assertDontSee('2 of 2');
 
         $first = $this->buyPro($user);
         $this->assertSame(2000, $first->amount);
         $this->assertTrue($first->is_promo);
         $this->actingAs($user)->post("/checkout/{$first->id}/simulate");
+        $this->get('/pricing')->assertSee('1 of 2 left');
 
         $second = $this->buyPro($user);
         $this->assertSame(2000, $second->amount);
@@ -69,5 +70,13 @@ class LaunchOfferTest extends TestCase
 
         Payment::query()->update(['created_at' => now()->subHour()]);
         $this->assertSame(2000, $this->buyPro($user)->amount); // released
+    }
+
+    public function test_plan_copy_shows_the_featured_days_from_settings(): void
+    {
+        config(['rankedlaunch.plans.pro.featured_days' => 30]);
+
+        $this->get('/pricing')->assertSee('Featured on the homepage for 30 days')->assertDontSee('7 days')->assertDontSee(':days');
+        $this->get('/launch')->assertSee('Featured on the homepage for 30 days');
     }
 }

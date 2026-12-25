@@ -15,7 +15,7 @@
     @endphp
 
     {{-- App Store "Today" header: small date, large title --}}
-    <header class="mx-auto flex max-w-6xl items-end justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-10">
+    <header class="mx-auto flex max-w-[90rem] items-end justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-10">
         <div class="intro">
             <p class="ios-date"><time datetime="{{ today()->toDateString() }}">{{ today()->format('l, F j') }}</time></p>
             <h1 class="ios-large-title">Today<span class="sr-only"> on RankedLaunch, the daily launch board for indie makers</span></h1>
@@ -30,7 +30,7 @@
     </header>
 
     {{-- Story cards --}}
-    <section class="mx-auto mt-5 grid max-w-6xl grid-cols-1 gap-5 px-4 sm:px-6 lg:grid-cols-3">
+    <section class="mx-auto mt-5 grid max-w-[90rem] grid-cols-1 gap-5 px-4 sm:px-6 lg:grid-cols-3">
         {{-- The pitch, over the particle network --}}
         <article class="story-card relative isolate flex flex-col justify-between gap-10 p-6 sm:p-8 lg:col-span-2" data-reveal>
             {{-- Particles only: the spotlight card beside it already shows the featured app --}}
@@ -95,9 +95,9 @@
 
                         <div class="flex items-center justify-between gap-3 px-6 pt-6 sm:px-7 {{ $isFeaturedSpot ? 'justify-end' : '' }}">
                             @unless ($isFeaturedSpot)
-                                <p class="story-eyebrow">#1 launch of the day</p>
+                                <p class="story-eyebrow">{{ $spot->votes_count > 0 ? '#1 launch of the day' : 'Launching today' }}</p>
                             @endunless
-                            @if ($spotRank)
+                            @if ($spotRank && $spot->votes_count > 0)
                                 <span class="text-xs font-semibold tabular-nums text-ink-2">#{{ $spotRank }} today</span>
                             @endif
                         </div>
@@ -157,16 +157,33 @@
         @endif
     </section>
 
+    {{-- Find an app: search and the busiest categories --}}
+    <section class="mx-auto mt-5 flex max-w-[90rem] flex-col gap-3 px-4 sm:px-6 lg:flex-row lg:items-center" aria-label="Find an app">
+        <form method="GET" action="{{ route('discover') }}" role="search" class="relative w-full shrink-0 lg:w-96">
+            <label for="home-search" class="sr-only">Search apps</label>
+            <x-icon name="search" :size="17" class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-2" />
+            <input id="home-search" name="q" type="search" required placeholder="Search {{ number_format($allAppsTotal) }} apps" class="input !h-12 !rounded-full !pr-24 !pl-11">
+            <button class="btn btn-primary btn-sm absolute top-1/2 right-2 -translate-y-1/2 !rounded-full">Search</button>
+        </form>
+        @if ($categories->isNotEmpty())
+            <nav class="-mx-4 flex min-w-0 gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0" aria-label="Popular categories">
+                @foreach ($categories->where('slug', '!=', 'other')->take(9) as $category)
+                    <a href="{{ route('category', $category) }}" class="chip !h-10 shrink-0 !px-4 !text-sm">{{ $category->name }} <span class="tabular-nums text-ink-3">{{ $category->products_count }}</span></a>
+                @endforeach
+            </nav>
+        @endif
+    </section>
+
     {{-- Pro verified: every live Pro launch (a Pro perk), featured ones first --}}
     @if ($proShelf->isNotEmpty())
-        <section class="mx-auto mt-12 max-w-6xl" aria-labelledby="pro-verified">
-            <div class="ios-section-header px-4 sm:px-6">
+        <section class="mx-auto mt-12 max-w-[90rem]" aria-labelledby="pro-verified">
+            <div class="px-4 sm:px-6"><div class="ios-section-header">
                 <h2 id="pro-verified" class="ios-section-title inline-flex items-center gap-2">
                     Pro verified <x-pro-badge icon-only class="!size-5" />
                 </h2>
                 <a href="{{ route('discover', ['pro' => 1]) }}">See all {{ $proTotal }}</a>
-            </div>
-            <p class="-mt-2 mb-3 px-4 text-sm text-ink-2 sm:px-6">Makers who went Pro. Rankings stay by votes only.</p>
+            </div></div>
+            <p class="-mt-2 mb-3 px-5 text-sm text-ink-2 sm:px-7">Makers who went Pro. Rankings stay by votes only.</p>
             <ul class="ios-shelf">
                 @foreach ($proShelf as $product)
                     <li class="card relative flex w-[17rem] shrink-0 snap-start flex-col gap-3 p-4">
@@ -209,33 +226,8 @@
         </section>
     @endif
 
-    {{-- Coming up: a horizontal shelf --}}
-    @if ($upcoming->isNotEmpty())
-        <section class="mx-auto mt-12 max-w-6xl" aria-labelledby="coming-up">
-            <div class="ios-section-header px-4 sm:px-6">
-                <h2 id="coming-up" class="ios-section-title">Coming up</h2>
-                <a href="{{ route('upcoming') }}">{{ $upcomingTotal > 0 ? 'See all '.$upcomingTotal : 'See all' }}</a>
-            </div>
-            <ul class="ios-shelf">
-                @foreach ($upcoming as $product)
-                    <li class="card flex w-[17rem] shrink-0 snap-start flex-col gap-3 p-4">
-                        <div class="flex items-center gap-3">
-                            <span class="app-icon size-14"><img src="{{ $product->logoUrl() }}" alt="" loading="lazy" width="56" height="56"></span>
-                            <span class="min-w-0">
-                                <a href="{{ route('product', $product) }}" class="block truncate font-semibold tracking-[-0.015em] hover:underline hover:decoration-ink-3 hover:underline-offset-4">{{ $product->name }}</a>
-                                <span class="block truncate text-xs text-ink-2">{{ $product->launch_date->isTomorrow() ? 'Tomorrow' : $product->launch_date->format('D, M j') }}@if ($product->category) · {{ $product->category->name }}@endif</span>
-                            </span>
-                        </div>
-                        <p class="line-clamp-2 min-h-[2.5rem] text-sm leading-snug text-ink-2">{{ $product->tagline }}</p>
-                        <x-toggle-button :url="route('remind', $product)" :active="isset($remindedIds[$product->id])" icon="bell" on="Reminder on" off="Notify me" :label="'Notify me when '.$product->name.' launches'" class="w-full justify-center" />
-                    </li>
-                @endforeach
-            </ul>
-        </section>
-    @endif
-
     {{-- Top Charts + widgets --}}
-    <section class="mx-auto mt-12 grid max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
+    <section class="mx-auto mt-12 grid max-w-[90rem] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
         <div class="min-w-0" data-feed>
             <div data-segments>
                 <div class="ios-section-header">
@@ -303,11 +295,6 @@
                 @endforeach
             </div>
 
-            {{-- On a quiet day, all apps come straight after the charts; otherwise after the earlier days. --}}
-            @if ($today->isEmpty())
-                @include('partials.all-apps')
-            @endif
-
             @if ($yesterday->isNotEmpty())
                 @include('partials.feed-day', ['day' => today()->subDay(), 'products' => $yesterday])
             @endif
@@ -319,16 +306,12 @@
                     </button>
                 @endif
             </div>
-
-            @if ($today->isNotEmpty())
-                @include('partials.all-apps')
-            @endif
         </div>
 
         <aside class="space-y-6" aria-label="More on RankedLaunch">
             {{-- Live rankings widget --}}
             @if ($today->isNotEmpty() || $week->isNotEmpty())
-                <x-live-ranking :products="$today->take(5)" :week="$week" :week-label="$weekLabel" :tab="$today->isNotEmpty() ? 'today' : 'week'" :pulse="$pulse" :chrome="false" />
+                <x-live-ranking :products="$today->take(5)" :week="$week" :week-label="$weekLabel" tab="week" :pulse="$pulse" :chrome="false" />
             @else
                 <x-rank-demo />
             @endif
@@ -408,10 +391,82 @@
         </aside>
     </section>
 
+    {{-- Worth a look: the least-seen recent launches, so every app keeps getting traffic after launch day --}}
+    @if ($worthALook->isNotEmpty())
+        <section class="mx-auto mt-16 max-w-[90rem] px-4 sm:px-6" aria-labelledby="worth-a-look">
+            <div class="ios-section-header">
+                <h2 id="worth-a-look" class="ios-section-title">Worth a look</h2>
+                <a href="{{ route('discover') }}">Discover more</a>
+            </div>
+            <p class="-mt-2 mb-4 px-1 text-sm text-ink-2">Recent launches that haven’t had many visitors yet. The list changes every 10 minutes.</p>
+            <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                @foreach ($worthALook as $product)
+                    <x-app-card :product="$product" :voted-ids="$votedIds" class="{{ $loop->index >= 4 ? 'max-sm:hidden' : '' }}" />
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    {{-- Coming up: a horizontal shelf --}}
+    @if ($upcoming->isNotEmpty())
+        <section class="mx-auto mt-16 max-w-[90rem]" aria-labelledby="coming-up">
+            <div class="px-4 sm:px-6"><div class="ios-section-header">
+                <h2 id="coming-up" class="ios-section-title">Coming up</h2>
+                <a href="{{ route('upcoming') }}">{{ $upcomingTotal > 0 ? 'See all '.$upcomingTotal : 'See all' }}</a>
+            </div></div>
+            <ul class="ios-shelf">
+                @foreach ($upcoming as $product)
+                    <li class="card flex w-[17rem] shrink-0 snap-start flex-col gap-3 p-4">
+                        <div class="flex items-center gap-3">
+                            <span class="app-icon size-14"><img src="{{ $product->logoUrl() }}" alt="" loading="lazy" width="56" height="56"></span>
+                            <span class="min-w-0">
+                                <a href="{{ route('product', $product) }}" class="block truncate font-semibold tracking-[-0.015em] hover:underline hover:decoration-ink-3 hover:underline-offset-4">{{ $product->name }}</a>
+                                <span class="block truncate text-xs text-ink-2">{{ $product->launch_date->isTomorrow() ? 'Tomorrow' : $product->launch_date->format('D, M j') }}@if ($product->category) · {{ $product->category->name }}@endif</span>
+                            </span>
+                        </div>
+                        <p class="line-clamp-2 min-h-[2.5rem] text-sm leading-snug text-ink-2">{{ $product->tagline }}</p>
+                        <x-toggle-button :url="route('remind', $product)" :active="isset($remindedIds[$product->id])" icon="bell" on="Reminder on" off="Notify me" :label="'Notify me when '.$product->name.' launches'" class="w-full justify-center" />
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    @include('partials.all-apps')
+
+    {{-- How an app gets traffic here. Only things the site really does. --}}
+    <section class="mx-auto mt-20 max-w-[90rem] px-4 sm:px-6" aria-labelledby="get-traffic" data-reveal>
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="story-eyebrow">For makers</p>
+                <h2 id="get-traffic" class="mt-2 text-[2rem] font-bold leading-[1.08] tracking-[-0.04em] sm:text-[2.5rem]">How your app gets seen.</h2>
+            </div>
+            <a href="{{ route('submit') }}" class="btn btn-primary">Launch your product</a>
+        </div>
+        <ol class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            @foreach ([
+                ['flame', 'Launch day', 'You’re on today’s homepage board for 24 hours, and people who asked for a reminder hear from us.'],
+                ['eye', 'After launch', 'Quiet launches come back in “Worth a look”, so your day isn’t your only chance.'],
+                ['search', 'Search and categories', 'Your app keeps its own public page, listed in its category and in the sitemap search engines read.'],
+                ['send', 'Your own audience', 'Your launch page has ready-to-post text for X and LinkedIn, plus a badge for your site that links back to your page.'],
+            ] as [$icon, $title, $text])
+                <li class="card p-5 sm:p-6">
+                    <span class="grid size-10 place-items-center rounded-xl bg-fill"><x-icon :name="$icon" :size="19" /></span>
+                    <h3 class="mt-5 font-semibold tracking-[-0.015em]">{{ $title }}</h3>
+                    <p class="mt-1.5 text-sm leading-relaxed text-ink-2">{{ $text }}</p>
+                </li>
+            @endforeach
+        </ol>
+    </section>
+
+    @if ($paymentsAvailable)
+        <x-pro-preview :pricing="$pricing" class="mt-20" />
+    @endif
+
     @include('partials.home-live')
 
     @if ($featured->isNotEmpty())
-        <section class="mx-auto mt-20 max-w-3xl px-4 sm:px-6">
+        <section class="mx-auto mt-20 max-w-5xl px-4 sm:px-6">
             <div class="ios-section-header">
                 <h2 class="ios-section-title">Featured launches</h2>
             </div>
@@ -431,7 +486,7 @@
     </div>
 
     {{-- Maker CTA: a dark story card --}}
-    <section class="mx-auto mt-16 max-w-6xl px-4 sm:px-6" data-reveal>
+    <section class="mx-auto mt-16 max-w-[90rem] px-4 sm:px-6" data-reveal>
         <div class="story-card story-card-dark px-6 py-14 text-center sm:px-10 sm:py-16">
             <p class="story-eyebrow">For makers</p>
             <h2 class="section-title mt-3">Built something?<br><span class="opacity-50">Put it on the board.</span></h2>

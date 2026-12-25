@@ -22,7 +22,7 @@ class OverviewController extends Controller
         $kpis = [
             ['Revenue, all time', Pricing::dollars((int) (clone $paid)->sum('amount')), (clone $paid)->count().' paid launches'],
             ['Revenue, last 30 days', Pricing::dollars((int) (clone $paid)->where('created_at', '>=', now()->subDays(30))->sum('amount')), (clone $paid)->where('created_at', '>=', now()->subDays(30))->count().' sales'],
-            ['Waiting for review', Product::where('status', 'pending')->count(), 'products', route('admin.products.index', ['status' => 'pending'])],
+            ['Waiting for review', Product::where('status', 'pending')->count(), Product::where('auto_approved_at', '>=', now()->subDays(7))->count().' approved automatically, 7 days', route('admin.products.index', ['status' => 'pending'])],
             ['Launch offer', $pricing->promoActive() ? $pricing->promoRemaining().' left' : 'Off', $pricing->promoActive() ? 'of '.$pricing->promo()['limit'].' spots' : 'regular prices', route('admin.settings')],
             ['New users, 7 days', User::where('created_at', '>=', now()->subDays(7))->count(), User::count().' total', route('admin.users.index')],
             ['Votes today', Vote::where('created_at', '>=', today())->count(), Vote::count().' all time', route('admin.votes')],

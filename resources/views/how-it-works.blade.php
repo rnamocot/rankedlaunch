@@ -10,7 +10,7 @@
             ]],
             ['shield', 'Review', [
                 $review
-                    ? 'A person reviews every listing before it goes live. We check that the website works, that it’s a real product, and that it isn’t spam, a scam or adult content.'
+                    ? 'Every listing is reviewed before it goes live, and a person looks at anything we’re not sure about. We check that the website works, that it’s a real product, and that it isn’t spam, a scam or adult content.'
                     : 'Listings go live right away. We still check every new listing and remove anything broken, spammy, scammy or adult.',
                 'If a listing isn’t approved, you’ll get an email with the reason.',
             ]],
@@ -26,7 +26,7 @@
             ]],
             ['medal', 'Awards and badges', [
                 'The <strong>top '.\App\Models\Product::AWARD_TOP.'</strong> of each day, week, month and year earn an award: “#1 Product of the Day”, “#2 Product of the Week”, “#1 Product of the Month”, and so on.',
-                'Awards are given once the period ends, so nobody wears a title they might still lose.',
+                'An app needs at least one upvote to win. Awards are given once the period ends, so nobody wears a title they might still lose.',
                 'Every launch gets an embeddable badge for its website. It upgrades itself to the best award the product earns.',
             ]],
         ];

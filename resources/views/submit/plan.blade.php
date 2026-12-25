@@ -96,7 +96,7 @@
                                 <span class="mt-1 text-xs text-ink-2">{{ $key === 'free' ? 'Free forever' : 'One-time' }}{{ $pricing->isPromoPlan($key) ? ' · launch offer, '.$pricing->promoRemaining().' left' : '' }}</span>
                             @endif
                             <ul class="mt-4 space-y-1.5 text-xs text-ink-2">
-                                @foreach ($plan['features'] as $feature)
+                                @foreach ($pricing->features($key) as $feature)
                                     <li class="flex gap-1.5"><x-icon name="check" :size="14" :stroke="2" class="mt-px shrink-0 text-ink" /> {{ $feature }}</li>
                                 @endforeach
                             </ul>

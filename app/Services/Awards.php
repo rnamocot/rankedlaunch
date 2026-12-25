@@ -8,7 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Winner awards: the top 5 launches of each finished day, week, month and year.
+ * Winner awards: the top 5 launches of each finished day, week, month and year, with at least one upvote.
  * Each period's top 5 is loaded once (cached), so lists can show award ribbons cheaply.
  */
 class Awards
@@ -116,6 +116,7 @@ class Awards
             [$start, $end] = $this->bounds($period, $from);
 
             $ids = Product::launchedBetween($start, $end)
+                ->where('votes_count', '>', 0)
                 ->orderByDesc('votes_count')->orderBy('id')
                 ->limit(self::TOP)->pluck('id')->all();
 

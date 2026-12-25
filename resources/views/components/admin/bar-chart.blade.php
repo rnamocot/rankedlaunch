@@ -48,7 +48,7 @@
     <div class="mt-2 flex justify-between text-[0.6875rem] text-ink-2">
         <span>{{ $series[0]['date']->format('M j') }}</span>
         <span>{{ $series[intdiv($n, 2)]['date']->format('M j') }}</span>
-        <span>Today</span>
+        <span>{{ $series[$n - 1]['date']->isToday() ? 'Today' : $series[$n - 1]['date']->format('M j') }}</span>
     </div>
 
     <details class="mt-3 text-xs">

@@ -15,7 +15,7 @@
         $listStart = $products->firstItem() + $podium->count();
     @endphp
 
-    <section class="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
+    <section class="mx-auto max-w-[90rem] px-4 pt-12 pb-8 sm:px-6">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h1 class="large-title">Rankings</h1>
@@ -29,7 +29,7 @@
         </div>
     </section>
 
-    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="mx-auto grid max-w-[90rem] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div class="min-w-0">
             @if ($products->isNotEmpty())
                 @if ($podium->isNotEmpty())

@@ -109,7 +109,7 @@
         <x-promo-marquee :pricing="$pricing" />
     @endif
     <header class="nav-bar sticky top-0 z-40">
-        <div class="mx-auto grid h-15 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 sm:px-6">
+        <div class="mx-auto grid h-15 max-w-[90rem] grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 sm:px-6">
             <a href="{{ route('home') }}" class="logo-link justify-self-start text-ink" aria-label="RankedLaunch home">
                 <x-logo />
             </a>
@@ -242,7 +242,7 @@
     </header>
 
     @if (session('status'))
-        <div class="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
+        <div class="mx-auto max-w-[90rem] px-4 pt-5 sm:px-6">
             <div class="card flex items-center gap-3 px-4 py-3 text-sm font-medium">
                 <x-icon name="check" :size="18" :stroke="2" />
                 {{ session('status') }}
@@ -256,7 +256,7 @@
 
     <footer class="mt-24 border-t border-line">
         @if ($footerCategories)
-            <nav class="mx-auto max-w-6xl border-b border-line px-4 py-12 sm:px-6" aria-label="All categories">
+            <nav class="mx-auto max-w-[90rem] border-b border-line px-4 py-12 sm:px-6" aria-label="All categories">
                 <div class="flex items-baseline justify-between gap-4">
                     <p class="text-sm font-semibold">Browse all categories</p>
                     <a href="{{ route('discover') }}" class="text-xs font-medium text-ink-2 hover:text-ink">Discover everything</a>
@@ -275,7 +275,7 @@
                 </div>
             </nav>
         @endif
-        <div class="mx-auto grid grid-cols-1 max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div class="mx-auto grid grid-cols-1 max-w-[90rem] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
                 <x-logo />
                 <p class="mt-3 max-w-xs text-sm text-ink-2">A daily ranked launch board for indie makers. Get seen, get votes, get a backlink that lasts.</p>
@@ -312,7 +312,7 @@
                 </ul>
             </div>
         </div>
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 pb-10 text-xs text-ink-2 sm:px-6">
+        <div class="mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-5 gap-y-2 px-4 pb-10 text-xs text-ink-2 sm:px-6">
             <span>© {{ date('Y') }} RankedLaunch</span>
             <a class="hover:text-ink" href="{{ route('terms') }}">Terms</a>
             <a class="hover:text-ink" href="{{ route('privacy') }}">Privacy</a>

@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 /** Turns a page view's request into readable analytics labels: where it came from, which device, which country. */
 class TrafficSource
 {
+    /** Label for clicks between our own pages. */
+    public const OWN_SITE = 'RankedLaunch';
+
     /** Known hosts, matched by suffix, to the name a maker recognises. */
     private const SOURCES = [
         'google.' => 'Google',
@@ -56,7 +59,7 @@ class TrafficSource
         }
 
         if ($host === preg_replace('/^www\./', '', strtolower($ownHost))) {
-            return 'RankedLaunch';
+            return self::OWN_SITE;
         }
 
         foreach (self::SOURCES as $suffix => $name) {

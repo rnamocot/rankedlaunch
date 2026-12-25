@@ -118,6 +118,9 @@
                         <a href="{{ route('admin.products.edit', $product) }}" class="min-w-0 flex-1">
                             <span class="block truncate text-sm font-semibold">{{ $product->name }}</span>
                             <span class="meta flex"><span>{{ config("rankedlaunch.plans.{$product->plan}.name") }}</span><span>{{ $product->launch_date?->format('M j') }}</span></span>
+                            @if ($product->status === 'pending' && $product->review_notes)
+                                <span class="mt-1 block text-xs text-ink-2">Check: {{ implode(' · ', $product->review_notes) }}</span>
+                            @endif
                         </a>
                         <form method="POST" action="{{ route('admin.approve', $product) }}">@csrf<button class="btn btn-primary btn-sm">Approve</button></form>
                     </li>

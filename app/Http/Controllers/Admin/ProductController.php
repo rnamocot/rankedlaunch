@@ -20,7 +20,7 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
-        $status = $request->query('status');
+        $status = $request->routeIs('admin.auto-approved') ? 'auto' : $request->query('status');
         $plan = $request->query('plan');
         $q = trim((string) $request->query('q'));
 
@@ -29,6 +29,7 @@ class ProductController extends Controller
             ->when($status === 'live', fn ($query) => $query->live())
             ->when($status === 'scheduled', fn ($query) => $query->where('status', 'approved')->whereDate('launch_date', '>', today()))
             ->when(in_array($status, self::STATUSES), fn ($query) => $query->where('status', $status))
+            ->when($status === 'auto', fn ($query) => $query->where('status', 'approved')->whereNotNull('auto_approved_at')->orderByDesc('auto_approved_at'))
             ->when($plan, fn ($query) => $query->where('plan', $plan))
             ->when($status === 'pending', fn ($query) => $query->orderByRaw("plan = 'free'")->orderBy('launch_date'), fn ($query) => $query->latest())
             ->paginate(30)
@@ -92,7 +93,7 @@ class ProductController extends Controller
     public function approve(Request $request, Product $product, MakerMailer $mailer)
     {
         $wasApproved = $product->status === 'approved';
-        $product->update(['status' => 'approved', 'rejection_reason' => null]);
+        $product->forceFill(['status' => 'approved', 'rejection_reason' => null, 'review_notes' => null, 'auto_approved_at' => null])->save();
 
         if (! $wasApproved) {
             ActivityLog::record('review', "{$product->name} approved", $product, $request->user());
@@ -104,10 +105,11 @@ class ProductController extends Controller
 
     public function reject(Request $request, Product $product, MakerMailer $mailer)
     {
-        $product->update([
+        $product->forceFill([
+            'auto_approved_at' => null,
             'status' => 'rejected',
             'rejection_reason' => $request->input('reason') ?: 'Does not meet our listing guidelines.',
-        ]);
+        ])->save();
 
         ActivityLog::record('review', "{$product->name} rejected: {$product->rejection_reason}", $product, $request->user());
         $mailer->send($product, 'rejected');

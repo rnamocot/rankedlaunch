@@ -26,7 +26,10 @@ class EmailController extends Controller
         'tomorrow' => ['Launching tomorrow', 'The day before launch, with a checklist.'],
         'live' => ['You’re live', 'On launch day, when the app goes live.'],
         'results' => ['Results', 'The day after launch: rank, upvotes, visits.'],
-        'pro_offer' => ['Pro offer', 'Once, 3 days after a Free launch. Has an unsubscribe link.'],
+        'pro_offer' => ['Pro offer 1', '3 days after a Free launch: their numbers and a second launch week.'],
+        'pro_offer_2' => ['Pro offer 2', '10 days after a Free launch: see where visitors come from.'],
+        'pro_offer_3' => ['Pro offer 3', '24 days after a Free launch: the last one, short.'],
+        'checkout_reminder' => ['Unfinished payment', 'About 3 hours after someone leaves checkout without paying. Sent once per app.'],
     ];
 
     public function index(Request $request): View

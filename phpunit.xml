@@ -28,6 +28,7 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="RL_SHOW_HN_IMPORT" value="false"/>
+        <env name="RL_AUTO_APPROVE" value="false"/>
         <env name="PAYPAL_CLIENT_ID" value=""/>
         <env name="PAYPAL_CLIENT_SECRET" value=""/>
         <env name="PAYPAL_WEBHOOK_ID" value=""/>

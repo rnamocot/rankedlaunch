@@ -4,10 +4,14 @@ namespace Tests\Feature;
 
 use App\Mail\LaunchEmail;
 use App\Models\Category;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\MakerMailer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class LaunchEmailsTest extends TestCase
@@ -48,7 +52,7 @@ class LaunchEmailsTest extends TestCase
         Mail::fake();
         $p = $this->product();
         $this->actingAs($p->user)->post("/submit/{$p->slug}/launch", ['plan' => 'pro', 'launch_date' => today()->addDays(3)->toDateString()]);
-        $payment = \App\Models\Payment::first();
+        $payment = Payment::first();
         $this->actingAs($p->user)->post("/checkout/{$payment->id}/simulate");
 
         $this->assertSame(['booked'], $this->sentTypes());
@@ -107,9 +111,9 @@ class LaunchEmailsTest extends TestCase
 
     public function test_share_images_render_as_png(): void
     {
-        \Illuminate\Support\Facades\Storage::fake('public');
+        Storage::fake('public');
         $p = $this->product(['status' => 'approved', 'launch_date' => today(), 'logo' => null]);
-        \Illuminate\Support\Facades\Http::fake(['*' => \Illuminate\Support\Facades\Http::response('', 404)]);
+        Http::fake(['*' => Http::response('', 404)]);
 
         $this->get("/og/{$p->slug}.png")->assertOk()->assertHeader('Content-Type', 'image/png');
         $this->get('/og.png')->assertOk();
@@ -136,5 +140,35 @@ class LaunchEmailsTest extends TestCase
         $this->actingAs($user)->postJson('/account/timezone', ['timezone' => 'Asia/Manila'])->assertNoContent();
         $this->assertSame('Asia/Manila', $user->fresh()->timezone);
         $this->actingAs($user)->postJson('/account/timezone', ['timezone' => 'Mars/Base'])->assertStatus(422);
+    }
+
+    public function test_a_failed_email_is_retried_once_an_hour_until_it_sends(): void
+    {
+        $product = $this->product(['status' => 'approved', 'launch_date' => today()->addDays(5)]);
+        $mail = Mail::getFacadeRoot();
+        Mail::shouldReceive('to->send')->once()->andThrow(new \RuntimeException('451 Service unavailable'));
+        $this->assertFalse(app(MakerMailer::class)->send($product, 'approved'));
+
+        Mail::swap($mail);
+        Mail::fake();
+        $this->artisan('launches:send-emails');
+        $this->artisan('launches:send-emails');
+
+        $this->assertSame(['approved'], $this->sentTypes());
+    }
+
+    public function test_a_failed_email_that_no_longer_applies_is_not_retried(): void
+    {
+        $product = $this->product(['status' => 'approved', 'launch_date' => today()->addDays(5)]);
+        $mail = Mail::getFacadeRoot();
+        Mail::shouldReceive('to->send')->once()->andThrow(new \RuntimeException('451 Service unavailable'));
+        app(MakerMailer::class)->send($product, 'approved');
+        $product->update(['status' => 'rejected']);
+
+        Mail::swap($mail);
+        Mail::fake();
+        $this->artisan('launches:send-emails');
+
+        Mail::assertNothingSent();
     }
 }

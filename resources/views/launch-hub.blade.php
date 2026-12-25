@@ -26,7 +26,7 @@
                 match ($reviewState) {
                     'done' => 'Approved. You’re on the board.',
                     'failed' => $product->rejection_reason ?: 'Not approved.',
-                    'current' => 'A real person checks every listing, usually within 24 hours.',
+                    'current' => 'A real person is checking your listing, usually within 24 hours.',
                     default => 'Starts once your date is booked.',
                 },
                 $reviewState,
@@ -86,6 +86,10 @@
 
     <div class="mx-auto mt-10 grid grid-cols-1 max-w-5xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div class="space-y-10">
+            @if (($unfinishedPayment || $status === 'awaiting_payment') && $paymentsAvailable && ! $justPaid)
+                @include('partials.finish-payment')
+            @endif
+
             {{-- Countdown --}}
             @if ($launchDay && ! $live && in_array($status, ['pending', 'approved']))
                 <section class="card px-6 py-6 text-center">

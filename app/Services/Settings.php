@@ -26,6 +26,12 @@ class Settings
             'promo.limit' => ['Number of offer spots', 'int', 'After this many paid sales, the price goes back to normal.'],
             'promo.label' => ['Offer name', 'string', 'Shown in the banner, e.g. “Launch offer”.'],
         ],
+        'Pro offer emails' => [
+            'pro_offers.enabled' => ['Email Free makers about Pro', 'bool', 'Three emails per Free launch, 3, 10 and 24 days after it goes live. Stops when they upgrade or unsubscribe.'],
+        ],
+        'Unfinished payments' => [
+            'checkout_reminders' => ['Email people who didn’t finish paying', 'bool', 'One email per app, about 3 hours after they leave checkout. Never sent if they paid or unsubscribed.'],
+        ],
         'Prices' => [
             'plans.pro.price' => ['Pro (USD)', 'money', 'Regular one-time price, after the launch offer.'],
             'plans.pro.featured_days' => ['Days featured', 'int', 'How long Pro launches stay featured on the homepage, category and Discover.'],
@@ -35,6 +41,7 @@ class Settings
         ],
         'Listings' => [
             'review_listings' => ['Review listings before they go live', 'bool', 'On: you approve each new listing. Off: listings go live instantly (you can still remove them).'],
+            'auto_approve' => ['Approve good listings automatically', 'bool', 'On: Free listings that pass every check skip your queue. Anything doubtful still waits for you, with the reasons. Needs review to be on.'],
             'free_slots_per_day' => ['Free launches per day', 'int', 'Cap on free launches each day, so the board doesn’t get flooded.'],
             'paid_slots_per_day' => ['Pro launches per day', 'int', 'Every Pro launch is featured. Keep this small so features stay valuable.'],
         ],

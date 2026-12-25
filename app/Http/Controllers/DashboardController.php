@@ -60,6 +60,7 @@ class DashboardController extends Controller
         $ranks = $launched->map->dailyRank()->filter();
 
         return view('dashboard', [
+            'unfinishedPayment' => $user->payments()->unfinished()->with('product')->latest('id')->first(),
             'products' => $products,
             'groups' => $groups,
             'hasProducts' => $products->isNotEmpty(),
@@ -108,6 +109,7 @@ class DashboardController extends Controller
             'product' => $product,
             'dailyRank' => $product->dailyRank(),
             'weeklyRank' => $product->weeklyRank(),
+            'unfinishedPayment' => $product->payments()->unfinished()->exists(),
             'daysUntilLaunch' => $product->launch_date ? (int) today()->diffInDays($product->launch_date, false) : null,
             'justPaid' => $request->boolean('paid'),
             'canReschedule' => $this->reschedulable($product),

@@ -69,6 +69,16 @@ class Pricing
         return config("rankedlaunch.plans.$plan.price");
     }
 
+    /**
+     * A plan's selling points, with the current number of featured days filled in.
+     *
+     * @return list<string>
+     */
+    public function features(string $plan): array
+    {
+        return str_replace(':days', (string) config("rankedlaunch.plans.$plan.featured_days", 7), config("rankedlaunch.plans.$plan.features"));
+    }
+
     public static function dollars(int $cents): string
     {
         // Whole dollars stay short ($29); anything with cents shows both digits ($19.50).

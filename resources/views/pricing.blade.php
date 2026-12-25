@@ -43,17 +43,17 @@
             <section data-reveal style="--reveal-i: {{ $loop->index }}" class="card card-hover flex flex-col p-6 {{ $highlight ? '!outline-2 !outline-ink' : '' }}">
                 <div class="flex items-baseline justify-between">
                     <h2 class="text-[0.9375rem] font-semibold">{{ $plan['name'] }}</h2>
-                    @if ($highlight)<span class="text-xs font-medium text-ink-2">Most picked</span>@endif
+                    @if ($highlight)<span class="text-xs font-medium text-ink-2">Recommended</span>@endif
                 </div>
                 <p class="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     <x-price :plan="$key" :pricing="$pricing" />
                     <span class="text-sm text-ink-2">{{ $plan['price'] ? 'one-time' : 'forever' }}</span>
                 </p>
                 @if ($pricing->isPromoPlan($key))
-                    <p class="mt-2 text-xs font-medium text-ink-2">{{ $pricing->promoRemaining() }} of {{ $pricing->promo()['limit'] }} launch-offer spots left</p>
+                    <p class="mt-2 text-xs font-medium text-ink-2">{{ $pricing->promoClaimed() ? $pricing->promoRemaining().' of '.$pricing->promo()['limit'].' launch-offer spots left' : 'Launch offer for the first '.$pricing->promo()['limit'].' makers' }}</p>
                 @endif
                 <ul class="mt-6 flex-1 space-y-3 text-sm">
-                    @foreach ($plan['features'] as $feature)
+                    @foreach ($pricing->features($key) as $feature)
                         <li class="flex gap-2.5"><x-icon name="check" :size="17" :stroke="2" class="mt-px" /> {{ $feature }}</li>
                     @endforeach
                 </ul>
@@ -98,7 +98,7 @@
             ])
         <section class="mx-auto mt-20 max-w-3xl px-4 sm:px-6">
             <h2 class="title-2">Free vs Pro</h2>
-            <p class="mt-1.5 text-sm text-ink-2">Pro never changes your rank. It buys a backlink that lasts and a week in front of every visitor.</p>
+            <p class="mt-1.5 text-sm text-ink-2">Pro never changes your rank. It buys a backlink that lasts and {{ $featuredDays }} days in front of every visitor.</p>
             <div class="card mt-5 overflow-hidden">
                 <table class="w-full text-sm">
                     <thead>

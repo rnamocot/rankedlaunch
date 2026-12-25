@@ -16,7 +16,7 @@
         ];
     @endphp
 
-    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 pt-8 sm:px-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <div class="mx-auto grid max-w-[90rem] grid-cols-1 gap-8 px-4 pt-8 sm:px-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
         {{-- Sidebar --}}
         <aside class="lg:sticky lg:top-20 lg:self-start">
             <div class="mb-4 hidden items-center gap-3 px-3 lg:flex">
@@ -54,6 +54,10 @@
                     <x-icon name="check" :size="18" :stroke="2" />
                     Thanks! Your payment is being confirmed. Your launch updates here within a minute.
                 </div>
+            @endif
+
+            @if ($unfinishedPayment && $paymentsAvailable && ! $justPaid)
+                <div class="mt-6">@include('partials.finish-payment', ['product' => $unfinishedPayment->product])</div>
             @endif
 
             {{-- Pro bought before submitting: a credit waiting for its launch --}}
@@ -131,7 +135,7 @@
                         <div class="flex-1">
                             <p class="font-semibold">Upgrade {{ $upgradable->name }} to Pro</p>
                             <p class="mt-0.5 text-sm text-ink-2">
-                                Dofollow backlink for good, the Pro badge, and 7 days featured on the homepage banner, your category and Discover.
+                                Dofollow backlink for good, the Pro badge, and {{ config('rankedlaunch.plans.pro.featured_days', 7) }} days featured on the homepage banner, your category and Discover.
                                 @if ($pricing->promoActive())
                                     <span class="font-medium text-ink">{{ \App\Services\Pricing::dollars($pricing->priceFor('pro')) }} instead of {{ \App\Services\Pricing::dollars($pricing->regularPrice('pro')) }}, {{ $pricing->promoRemaining() }} launch-offer spots left.</span>
                                 @else
