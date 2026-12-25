@@ -7,7 +7,7 @@
     <title>{{ $subjectLine }}</title>
 </head>
 <body style="margin:0;padding:0;background:#fafafa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;color:#171717;-webkit-font-smoothing:antialiased;">
-    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">The top launches from {{ $week }}, in one short email.</div>
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">{{ $votes ? 'The top launches' : 'New apps' }} from {{ $week }}, in one short email.</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fafafa;">
         <tr>
             <td align="center" style="padding:40px 16px;">
@@ -19,8 +19,8 @@
                     </tr>
                     <tr>
                         <td style="background:#ffffff;border:1px solid #ebebec;border-radius:18px;padding:28px;">
-                            <h1 style="margin:0 0 6px;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-0.6px;">Last week’s top launches</h1>
-                            <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#6b6b70;">{{ $week }} · {{ $total }} new {{ Str::plural('app', $total) }}, ranked by upvotes</p>
+                            <h1 style="margin:0 0 6px;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-0.6px;">{{ $votes ? 'Last week’s top launches' : 'New apps from last week' }}</h1>
+                            <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#6b6b70;">{{ $week }} · {{ $total }} new {{ Str::plural('app', $total) }}{{ $votes ? ', ranked by upvotes' : '. Be the first to upvote one.' }}</p>
 
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                                 @foreach ($launches as $product)

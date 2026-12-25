@@ -60,11 +60,11 @@ class ShareImage
         ));
     }
 
-    /** @param  array{title: string, range: string, total: int, monday: Carbon}  $recap */
+    /** @param  array{title: string, range: string, total: int, votes: int, monday: Carbon}  $recap */
     public function forWeek(array $recap): string
     {
-        return $this->cached('og/week-'.$recap['monday']->format('Ymd').'-'.$recap['total'].'.png', fn () => $this->render(
-            title: 'Top launches of the week',
+        return $this->cached('og/week-'.$recap['monday']->format('Ymd').'-'.$recap['total'].($recap['votes'] ? '' : 'n').'.png', fn () => $this->render(
+            title: $recap['votes'] ? 'Top launches of the week' : 'New apps this week',
             subtitle: $recap['range'],
             eyebrow: 'Weekly recap',
             footer: number_format($recap['total']).' new apps',

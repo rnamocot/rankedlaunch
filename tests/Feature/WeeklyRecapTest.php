@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\WeeklyNewsletter;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\Blog;
@@ -41,6 +42,20 @@ class WeeklyRecapTest extends TestCase
             $this->get($page)->assertOk()->assertSee($url, false);
         }
         $this->get('/og/week/2026-12-14.png')->assertOk()->assertHeader('Content-Type', 'image/png');
+    }
+
+    public function test_a_week_without_votes_never_claims_top_launches(): void
+    {
+        foreach (['A', 'B', 'C'] as $name) {
+            $this->launch($name, 0, '2026-12-15');
+        }
+
+        $this->get('/blog/weekly/2026-12-14')->assertOk()->assertSee('3 new apps launched this week: Dec 14 to 20, 2026')
+            ->assertDontSee('Top launches of the week:')->assertDontSee('See the most upvoted');
+        $this->get('/blog')->assertSee('See what makers shipped.')->assertDontSee('starting with the most upvoted');
+
+        $mail = new WeeklyNewsletter(app(Newsletter::class)->issue(today()->startOfWeek()), 'https://example.com');
+        $mail->assertSeeInHtml('New apps from last week')->assertDontSeeInHtml('ranked by upvotes')->assertSeeInText('New apps from last week');
     }
 
     public function test_unfinished_quiet_and_invalid_weeks_are_not_found(): void

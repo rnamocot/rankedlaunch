@@ -3,7 +3,7 @@
     $lead = $top->first();
     $image = route('og.week', $recap['monday']->toDateString());
     $published = $recap['monday']->copy()->addWeek();
-    $description = $recap['total'].' new apps launched on RankedLaunch from '.$recap['range'].'. See the '.$top->count().' most upvoted, including '.$top->take(3)->pluck('name')->join(', ', ' and ').'.';
+    $description = $recap['total'].' new apps launched on RankedLaunch from '.$recap['range'].'. '.($recap['votes'] ? 'See the most upvoted, including ' : 'They include ').$top->take(3)->pluck('name')->join(', ', ' and ').'.';
 @endphp
 <x-layout :title="$recap['title']" :description="$description" :image="$image" og-type="article">
     <x-slot:head>

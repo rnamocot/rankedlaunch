@@ -1,5 +1,5 @@
 {{-- Plain text: values are printed unescaped so & stays & --}}
-Last week's top launches ({!! $week !!})
+{!! $votes ? "Last week's top launches" : 'New apps from last week' !!} ({!! $week !!})
 
 @foreach ($launches as $product)
 {!! $product->name !!}: {!! $product->tagline !!}
