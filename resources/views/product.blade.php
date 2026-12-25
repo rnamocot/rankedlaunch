@@ -32,7 +32,7 @@
         $isToday = $product->isLive() && $product->launch_date->isToday();
     @endphp
 
-    <div class="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
+    <div class="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
         <nav class="flex items-center gap-1.5 text-sm text-ink-2" aria-label="Breadcrumb">
             <a href="{{ route('home') }}" class="hover:text-ink">Launches</a>
             @if ($product->category)
@@ -45,7 +45,7 @@
     </div>
 
     @if ($isOwner && ! $product->isLive())
-        <div class="mx-auto max-w-6xl px-4 pt-5 sm:px-6">
+        <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6">
             <div class="card flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <x-icon name="clock" :size="18" />
                 <span class="font-medium">Preview — only you can see this page.</span>
@@ -55,7 +55,7 @@
     @endif
 
     {{-- Header: identity on the left, actions on the right --}}
-    <header class="mx-auto mt-6 flex max-w-6xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center">
+    <header class="mx-auto mt-6 flex max-w-7xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center">
         <div class="flex min-w-0 flex-1 items-center gap-5">
             <span class="relative shrink-0">
                 <span class="app-icon size-20 sm:size-24"><img src="{{ $product->logoUrl() }}" alt="{{ $product->name }} logo" width="96" height="96"></span>
@@ -84,21 +84,21 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5" data-main-actions>
             @if ($product->isLive())
                 <x-toggle-button :url="route('bookmark', $product)" :active="$isSaved" icon="bookmark" on="Saved" off="Save" :label="'Save '.$product->name" />
             @endif
-            <a href="{{ $product->outboundUrl() }}" target="_blank" rel="{{ $product->linkRel() }}" class="btn btn-outline !rounded-full" data-track-click="{{ route('click', $product) }}">
-                Visit <x-icon name="arrow-up-right" :size="15" :stroke="2" />
-            </a>
             @if ($product->isLive())
                 <x-vote-button :product="$product" :voted-ids="$votedIds" class="!h-10 !w-auto !flex-row !gap-1.5 !rounded-full !px-5 text-[0.9375rem]" />
             @endif
+            <a href="{{ $product->outboundUrl() }}" target="_blank" rel="{{ $product->linkRel() }}" class="btn btn-primary btn-lg max-sm:w-full" data-track-click="{{ route('click', $product) }}">
+                Visit {{ Str::limit($product->name, 24) }} <x-icon name="arrow-up-right" :size="16" :stroke="2" />
+            </a>
         </div>
     </header>
 
     {{-- Section links --}}
-    <nav class="mx-auto mt-8 max-w-6xl px-4 sm:px-6" aria-label="Sections">
+    <nav class="mx-auto mt-8 max-w-7xl px-4 sm:px-6" aria-label="Sections">
         <div class="flex gap-6 border-b border-line text-sm font-medium">
             <a href="#overview" class="-mb-px border-b-2 border-ink pb-3 text-ink">Overview</a>
             @if ($product->isLive())
@@ -110,7 +110,7 @@
         </div>
     </nav>
 
-    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 pt-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <article id="overview" class="min-w-0 scroll-mt-24">
             @if ($shots)
                 <div data-gallery>
@@ -149,6 +149,19 @@
                 </div>
             </section>
 
+            {{-- Shown right after an upvote: a few quiet launches to try next --}}
+            @if ($nextApps->isNotEmpty())
+                <section class="mt-10" data-after-vote="{{ $product->slug }}" aria-labelledby="try-next" @if (session('just_voted') !== $product->id) hidden @endif>
+                    <h2 id="try-next" class="text-lg font-bold tracking-[-0.02em]">Thanks for voting. Try these next</h2>
+                    <p class="mt-1 text-sm text-ink-2">Recent launches that could use a visitor.</p>
+                    <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        @foreach ($nextApps as $item)
+                            <x-app-card :product="$item" :voted-ids="$votedIds" />
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+
             @if ($product->isLive())
                 <x-comments :product="$product" :comments="$comments" :sort="$commentSort" :voted-ids="$commentVotedIds" />
             @endif
@@ -159,16 +172,16 @@
                         <span>{{ $product->name }} alternatives</span>
                         <a href="{{ $related->count() >= 2 ? route('alternatives', $product) : route('category', $product->category) }}">Compare all</a>
                     </h2>
-                    <ul class="card overflow-hidden">
+                    <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         @foreach ($related as $item)
-                            <x-product-row :product="$item" :voted-ids="$votedIds" />
+                            <x-app-card :product="$item" :voted-ids="$votedIds" />
                         @endforeach
                     </ul>
                 </section>
             @endif
         </article>
 
-        <aside class="space-y-6 lg:sticky lg:top-20 lg:self-start">
+        <aside class="space-y-6" data-float-sidebar>
             {{-- Directory listing: imported, so it never ranks; the maker can claim it --}}
             @if ($product->isListing())
                 <section class="card p-5">
@@ -283,4 +296,16 @@
             @endif
         </aside>
     </div>
+
+    @if ($product->isLive())
+        <div class="action-bar" data-action-bar inert>
+            <span class="app-icon size-10 shrink-0"><img src="{{ $product->logoUrl() }}" alt="" width="40" height="40"></span>
+            <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-semibold">{{ $product->name }}</span>
+                <span class="block truncate text-xs text-ink-2">{{ $product->tagline }}</span>
+            </span>
+            <x-vote-button :product="$product" :voted-ids="$votedIds" />
+            <a href="{{ $product->outboundUrl() }}" target="_blank" rel="{{ $product->linkRel() }}" class="btn btn-primary shrink-0" data-track-click="{{ route('click', $product) }}">Visit <x-icon name="arrow-up-right" :size="15" :stroke="2" /></a>
+        </div>
+    @endif
 </x-layout>

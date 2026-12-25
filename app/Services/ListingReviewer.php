@@ -18,6 +18,9 @@ class ListingReviewer
     /** Listings one maker can have approved automatically within a week. */
     private const WEEKLY_LIMIT = 3;
 
+    /** Same, for makers whose email isn't confirmed (password sign-ups): there's no confirmation step to slow them down. */
+    private const WEEKLY_LIMIT_UNCONFIRMED = 1;
+
     private const MIN_DESCRIPTION = 80;
 
     /** Whole words or phrases that always deserve a person's look, in the listing or on its website. */
@@ -95,11 +98,14 @@ class ListingReviewer
         $maker = $product->user;
         $others = Product::where('user_id', $product->user_id)->whereKeyNot($product->id);
 
+        $confirmed = $maker?->email_verified_at && $maker->deliverableEmail();
+        $limit = $confirmed ? self::WEEKLY_LIMIT : self::WEEKLY_LIMIT_UNCONFIRMED;
+        $approved = (clone $others)->where('auto_approved_at', '>=', now()->subWeek())->count();
+
         return array_keys(array_filter([
-            'Maker’s email isn’t confirmed' => ! $maker?->email_verified_at || ! $maker->deliverableEmail(),
             'Maker is banned' => (bool) $maker?->banned_at,
             'Maker has had a listing rejected' => (clone $others)->where('status', 'rejected')->exists(),
-            'Maker already had '.self::WEEKLY_LIMIT.' listings approved automatically this week' => (clone $others)->where('auto_approved_at', '>=', now()->subWeek())->count() >= self::WEEKLY_LIMIT,
+            "Maker already had {$approved} ".Str::plural('listing', $approved).' approved automatically this week'.($confirmed ? '' : ' (email not confirmed)') => $approved >= $limit,
         ]));
     }
 

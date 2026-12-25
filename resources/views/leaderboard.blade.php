@@ -80,7 +80,7 @@
             @endif
         </section>
 
-        <aside class="space-y-8">
+        <aside class="space-y-8" data-float-sidebar>
             <section data-reveal>
                 <h2 class="group-header"><span>Top supporters</span><span class="text-[0.8125rem] font-normal text-ink-2">Upvotes given</span></h2>
                 <ol class="card overflow-hidden">

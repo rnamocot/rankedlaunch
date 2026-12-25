@@ -28,13 +28,25 @@ document.addEventListener('click', async (event) => {
 
     event.preventDefault();
 
-    if (button.dataset.login) {
-        window.location.href = button.dataset.login;
-        return;
-    }
-
     if (button.dataset.busy) return;
     button.dataset.busy = '1';
+
+    // Guests: remember the vote, then sign in. It's counted when they come back.
+    if (button.dataset.login) {
+        let next = button.dataset.login;
+        try {
+            const response = await fetch(button.dataset.remember, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
+            });
+            if (response.ok) next = (await response.json()).url;
+        } catch {
+            // Offline or blocked: plain sign-in still works.
+        }
+        delete button.dataset.busy;
+        window.location.href = next;
+        return;
+    }
 
     const slug = button.dataset.vote;
     const siblings = document.querySelectorAll(`[data-vote="${CSS.escape(slug)}"]`);
@@ -60,6 +72,8 @@ document.addEventListener('click', async (event) => {
             const counter = el.querySelector('[data-count]');
             if (counter) counter.textContent = count;
         });
+        const more = document.querySelector(`[data-after-vote="${CSS.escape(slug)}"]`);
+        if (more && voted) more.hidden = false;
     } finally {
         delete button.dataset.busy;
     }
@@ -1430,4 +1444,63 @@ if (article) {
         window.addEventListener('scroll', setActive, { passive: true });
         setActive();
     }
+}
+
+// Sidebars that follow the page: one taller than the screen sticks by its bottom edge, so all of it can be read.
+document.querySelectorAll('[data-float-sidebar]').forEach((sidebar) => {
+    const place = () => {
+        const top = Math.min(80, window.innerHeight - sidebar.offsetHeight - 24);
+        sidebar.style.setProperty('--float-top', `${top}px`);
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(place).observe(sidebar);
+    window.addEventListener('resize', place);
+    place();
+});
+
+// Homepage floating panels: appear after the hero and highlight the section being read.
+const rails = document.querySelectorAll('[data-float-rail]');
+if (rails.length) {
+    const jumps = [...document.querySelectorAll('[data-jump]')]
+        .map((link) => ({ link, section: document.getElementById(link.dataset.jump) }))
+        .filter(({ section }) => section);
+    const sidebarFeatured = document.querySelector('[data-sidebar-featured]');
+    const footer = document.querySelector('body > footer');
+    let queued = false;
+
+    const update = () => {
+        queued = false;
+        const height = window.innerHeight;
+        const reading = window.scrollY > height * 0.6 && !(footer && footer.getBoundingClientRect().top < height * 0.75);
+        const box = sidebarFeatured?.getBoundingClientRect();
+        const sidebarVisible = box && box.bottom > 60 && box.top < height;
+
+        rails.forEach((rail) => {
+            const show = reading && !(rail.dataset.floatRail === 'featured' && sidebarVisible);
+            rail.toggleAttribute('data-shown', show);
+            rail.inert = !show;
+        });
+
+        const current = jumps.filter(({ section }) => section.getBoundingClientRect().top < height * 0.4).pop();
+        jumps.forEach((jump) => jump.link.toggleAttribute('aria-current', jump === current));
+    };
+    const queue = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    update();
+}
+
+// App page: a floating bar with Visit and upvote, once the header's own buttons have scrolled away.
+const actionBar = document.querySelector('[data-action-bar]');
+const mainActions = document.querySelector('[data-main-actions]');
+if (actionBar && mainActions && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+        const show = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        actionBar.toggleAttribute('data-shown', show);
+        actionBar.inert = !show;
+        document.body.classList.toggle('has-action-bar', show);
+    }).observe(mainActions);
 }

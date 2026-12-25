@@ -14,6 +14,8 @@
         $spots = $spotlight['products'] ?? collect();
     @endphp
 
+    @include('partials.home-rails')
+
     {{-- App Store "Today" header: small date, large title --}}
     <header class="mx-auto flex max-w-[90rem] items-end justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-10">
         <div class="intro">
@@ -231,7 +233,7 @@
         <div class="min-w-0" data-feed>
             <div data-segments>
                 <div class="ios-section-header">
-                    <h2 class="ios-section-title">Top Charts</h2>
+                    <h2 id="top-charts" class="ios-section-title">Top Charts</h2>
                     <a href="{{ route('rankings', 'week') }}">See all</a>
                 </div>
                 <div class="ios-segmented mb-4" role="tablist" aria-label="Chart period">
@@ -308,7 +310,7 @@
             </div>
         </div>
 
-        <aside class="space-y-6" aria-label="More on RankedLaunch">
+        <aside class="space-y-6" data-float-sidebar aria-label="More on RankedLaunch">
             {{-- Live rankings widget --}}
             @if ($today->isNotEmpty() || $week->isNotEmpty())
                 <x-live-ranking :products="$today->take(5)" :week="$week" :week-label="$weekLabel" tab="week" :pulse="$pulse" :chrome="false" />
@@ -316,7 +318,7 @@
                 <x-rank-demo />
             @endif
 
-            <x-featured-spot :products="$featuredSpot" />
+            <x-featured-spot :products="$featuredSpot" data-sidebar-featured />
 
             {{-- Last week's award winners --}}
             @if ($lastWeekWinners->isNotEmpty())

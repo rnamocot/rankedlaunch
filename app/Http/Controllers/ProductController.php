@@ -56,7 +56,12 @@ class ProductController extends Controller
             ->limit(4)
             ->get();
 
+        // Suggested after an upvote: quiet launches this visitor hasn't voted for.
+        $votedFor = $user ? $user->votes()->pluck('product_id')->all() : [];
+        $nextApps = Product::worthALook(12)->whereNotIn('id', [$product->id, ...$votedFor])->take(3)->values();
+
         return view('product', [
+            'nextApps' => $nextApps,
             'product' => $product,
             'isOwner' => $isOwner,
             'dailyRank' => $product->dailyRank(),

@@ -6,6 +6,8 @@
             <p class="mt-1.5 text-sm text-ink-2">Sign in to vote and launch your products.</p>
         </div>
 
+        @include('auth.pending-vote')
+
         <div class="card mt-8 p-6">
             @include('auth.social')
 

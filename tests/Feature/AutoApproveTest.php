@@ -97,14 +97,24 @@ class AutoApproveTest extends TestCase
         $this->get("/admin/products/{$product->slug}/edit")->assertSee('Why it’s waiting for you')->assertSee($reason);
     }
 
-    public function test_unconfirmed_makers_and_duplicates_wait(): void
+    public function test_duplicates_wait(): void
     {
         Http::fake(['*' => Http::response(self::GOOD_PAGE)]);
         $this->product(['name' => 'Original', 'slug' => 'original', 'url' => 'http://www.acme.com/?utm_source=x', 'status' => 'approved', 'launch_date' => today()]);
 
-        $product = $this->book($this->product(maker: User::factory()->unverified()->create()));
+        $this->assertSame(['Same website as Original'], $this->book($this->product())->review_notes);
+    }
 
-        $this->assertSame(['Maker’s email isn’t confirmed', 'Same website as Original'], $product->review_notes);
+    public function test_unconfirmed_makers_get_one_automatic_approval_a_week(): void
+    {
+        Http::fake(['*' => Http::response(self::GOOD_PAGE)]);
+        $maker = User::factory()->unverified()->create();
+
+        $this->assertTrue($this->book($this->product(maker: $maker))->isLive());
+        $this->assertSame(
+            ['Maker already had 1 listing approved automatically this week (email not confirmed)'],
+            $this->book($this->product(['url' => 'https://acme.com/second'], $maker))->review_notes,
+        );
     }
 
     public function test_never_opens_private_addresses_even_after_a_redirect(): void

@@ -11,6 +11,8 @@
             @endif
         </div>
 
+        @include('auth.pending-vote')
+
         <div class="card mt-8 p-6">
             @include('auth.social')
 

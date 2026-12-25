@@ -4,7 +4,7 @@
     {{ $attributes->merge(['class' => 'vote']) }}
     data-vote="{{ $product->slug }}"
     data-url="{{ route('vote', $product) }}"
-    @guest data-login="{{ route('login') }}" @endguest
+    @guest data-login="{{ route('login') }}" data-remember="{{ route('vote.remember', $product) }}" @endguest
     aria-pressed="{{ $voted ? 'true' : 'false' }}"
     aria-label="Upvote {{ $product->name }}">
     <x-icon name="chevron-up" :size="18" :stroke="2.25" class="-mb-0.5" />

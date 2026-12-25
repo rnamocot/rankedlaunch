@@ -201,7 +201,7 @@
             </section>
         </div>
 
-        <aside class="space-y-10">
+        <aside class="space-y-10" data-float-sidebar>
             {{-- Checklist --}}
             <section>
                 <h2 class="group-header">Launch-day checklist</h2>

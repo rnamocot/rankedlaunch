@@ -66,7 +66,7 @@
             @endif
         </div>
 
-        <aside class="space-y-8">
+        <aside class="space-y-8" data-float-sidebar>
             <section data-reveal>
                 <h2 class="group-header"><span>{{ $periods[$period] }}</span></h2>
                 <dl class="card grid grid-cols-2 divide-x divide-line">

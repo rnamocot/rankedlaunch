@@ -72,6 +72,7 @@ Route::get('/launch', [MakersController::class, 'index'])->name('launch');
 Route::view('/how-it-works', 'how-it-works')->name('how-it-works');
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
+Route::post('/apps/{product}/vote/remember', [VoteController::class, 'remember'])->middleware('throttle:30,1')->name('vote.remember');
 Route::post('/apps/{product}/click', [ProductController::class, 'click'])->middleware('throttle:30,1')->name('click');
 Route::get('/og.png', [ShareImageController::class, 'site'])->name('og.site');
 Route::get('/og/{product}.png', [ShareImageController::class, 'product'])->name('og.product');

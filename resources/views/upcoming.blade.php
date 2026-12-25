@@ -55,7 +55,7 @@
             @endforelse
         </div>
 
-        <aside class="space-y-8 lg:sticky lg:top-20 lg:self-start">
+        <aside class="space-y-8" data-float-sidebar>
             <section data-reveal>
                 <h2 class="group-header"><span>Next 7 days</span><span class="text-[0.8125rem] font-normal text-ink-2">{{ $total }} scheduled</span></h2>
                 <ol class="card grid grid-cols-7 gap-px overflow-hidden bg-line p-0">
