@@ -127,6 +127,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/dashboard/{product}', [DashboardController::class, 'destroy'])->name('launch.destroy');
     Route::get('/dashboard/{product}/date', [DashboardController::class, 'reschedule'])->name('launch.date');
     Route::post('/dashboard/{product}/date', [DashboardController::class, 'updateDate'])->middleware('throttle:10,1')->name('launch.reschedule');
+    Route::post('/dashboard/{product}/audit', [DashboardController::class, 'audit'])->middleware('throttle:6,1')->name('launch.audit');
     Route::post('/dashboard/{product}/upgrade', [SubmitController::class, 'upgrade'])->middleware('throttle:10,1')->name('launch.upgrade');
 
     Route::get('/account', [AccountController::class, 'edit'])->name('account');

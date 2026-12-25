@@ -78,6 +78,7 @@
                     ['Ranked on the daily board', 'By votes', 'By votes, same rules'],
                     ['Launch hub: live stats and share kit', true, true],
                     ['Analytics: traffic sources, devices, countries, daily trends', false, true],
+                    ['Website audit: search, sharing, mobile and speed', 'Score and top 3 fixes, weekly', 'Every fix, any time'],
                     ['Embeddable badge, upgrades if you win', true, true],
                     ['Review before going live', 'Quick review', 'None: live once paid'],
                 ],

@@ -2425,3 +2425,18 @@ body.ios main .vote[aria-pressed='true'] {
         transition: none;
     }
 }
+
+/* Website audit score: a ring filled to --score percent */
+.audit-ring {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 4.75rem;
+    height: 4.75rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--surface) 82%, transparent 83%), conic-gradient(var(--accent) calc(var(--score) * 1%), var(--fill) 0);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}

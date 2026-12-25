@@ -33,6 +33,7 @@
     $accountLinks = $me ? array_values(array_filter([
         ['My launches', route('dashboard').'#launches', 'grid'],
         ['Your upvotes', route('dashboard').'#upvotes', 'chevron-up'],
+        ['Saved apps', $me->profileUrl().'#saved', 'bookmark'],
         ['Public profile', $me->profileUrl(), 'user'],
         ['Account settings', route('account'), 'code'],
         $me->is_admin ? ['Admin', route('admin.index'), 'shield'] : null,

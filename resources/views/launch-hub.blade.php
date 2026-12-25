@@ -127,6 +127,10 @@
                 </section>
             @endif
 
+            @if (! $product->isListing() && in_array($status, ['pending', 'approved']))
+                @include('partials.site-audit')
+            @endif
+
             {{-- Pro analytics (or a locked preview on Free) --}}
             @include('partials.launch-analytics')
 
@@ -136,9 +140,9 @@
                     <div class="flex-1">
                         <p class="font-semibold">Make this launch help your SEO</p>
                         <p class="mt-0.5 text-sm text-ink-2">
-                            Pro turns your link into a dofollow backlink for good, adds the Pro badge to your launch and profile, and features you on the homepage banner, your category and Discover for 7 days{{ $dayOver ? ' starting today' : '' }}.
+                            Pro turns your link into a dofollow backlink for good, adds the Pro badge to your launch and profile, and features you on the homepage banner, your category and Discover for {{ config('rankedlaunch.plans.pro.featured_days', 7) }} days{{ $dayOver ? ' starting today' : '' }}.
                             @if ($pricing->promoActive())
-                                <span class="font-medium text-ink">{{ \App\Services\Pricing::dollars($pricing->priceFor('pro')) }} instead of {{ \App\Services\Pricing::dollars($pricing->regularPrice('pro')) }}, {{ $pricing->promoRemaining() }} launch-offer spots left.</span>
+                                <span class="font-medium text-ink">{{ \App\Services\Pricing::dollars($pricing->priceFor('pro')) }} instead of {{ \App\Services\Pricing::dollars($pricing->regularPrice('pro')) }} during the launch offer.</span>
                             @else
                                 One-time {{ \App\Services\Pricing::dollars($pricing->priceFor('pro')) }}.
                             @endif

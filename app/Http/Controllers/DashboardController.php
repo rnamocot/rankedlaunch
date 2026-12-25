@@ -7,7 +7,10 @@ use App\Models\Product;
 use App\Models\Vote;
 use App\Services\LaunchAnalytics;
 use App\Services\LaunchScheduler;
+use App\Services\Payments;
 use App\Services\Pricing;
+use App\Services\SiteAudit;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -99,11 +102,12 @@ class DashboardController extends Controller
     }
 
     /** Launch hub: what happens next, launch-day kit, and results for one product. */
-    public function show(Request $request, Product $product, LaunchScheduler $scheduler)
+    public function show(Request $request, Product $product, SiteAudit $audits, Payments $payments)
     {
         $this->authorizeOwner($request, $product);
 
         $product->load('category');
+        $auditFull = $this->fullAudit($product, $payments);
 
         return view('launch-hub', [
             'product' => $product,
@@ -114,8 +118,28 @@ class DashboardController extends Controller
             'justPaid' => $request->boolean('paid'),
             'canReschedule' => $this->reschedulable($product),
             // Pro launches get the full analytics panel; Free ones see a locked preview.
+            'audit' => $audits->report($product, $auditFull),
+            'auditFull' => $auditFull,
+            'auditCanRun' => $audits->canRun($product, $auditFull),
             'analytics' => $product->isPro() ? app(LaunchAnalytics::class)->forProduct($product) : null,
         ]);
+    }
+
+    /** Check the maker's website. Free: once a week. Pro: any time. */
+    public function audit(Request $request, Product $product, SiteAudit $audits, Payments $payments): RedirectResponse
+    {
+        $this->authorizeOwner($request, $product);
+        abort_unless($this->auditable($product), 404);
+
+        $back = redirect()->to(route('launch.hub', $product).'#audit');
+
+        if (! $audits->canRun($product, $this->fullAudit($product, $payments))) {
+            return $back->withErrors(['audit' => 'You can check again '.$product->audited_at->addDays(SiteAudit::FREE_EVERY_DAYS)->diffForHumans().'. Pro can check any time.']);
+        }
+
+        return $audits->run($product)
+            ? $back
+            : $back->withErrors(['audit' => "We couldn’t open {$product->host()}. Check that it’s online and doesn’t block automated visits, then try again."]);
     }
 
     /** Pick a new launch date (before launch day only). */
@@ -166,6 +190,17 @@ class DashboardController extends Controller
         return in_array($product->status, ['pending', 'approved'])
             && $product->launch_date
             && $product->launch_date->gt(today());
+    }
+
+    private function auditable(Product $product): bool
+    {
+        return ! $product->isListing() && in_array($product->status, ['pending', 'approved'], true);
+    }
+
+    /** Pro launches see every check; while Pro isn't on sale, everyone does. */
+    private function fullAudit(Product $product, Payments $payments): bool
+    {
+        return $product->isPro() || ! $payments->available();
     }
 
     private function authorizeOwner(Request $request, Product $product): void

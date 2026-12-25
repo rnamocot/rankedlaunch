@@ -7,7 +7,6 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Vote;
-use Illuminate\Support\Facades\Cache;
 
 /**
  * Admin intelligence: the launch pipeline as a flow with conversion rates,
@@ -57,10 +56,11 @@ class Intelligence
         };
 
         // --- System health -------------------------------------------------
-        $lastRun = Cache::get('rankedlaunch.scheduler_last_run');
-        if (! $lastRun || now()->diffInHours($lastRun) >= 2) {
+        $heartbeat = app(Heartbeat::class);
+        $lastRun = $heartbeat->lastRun();
+        if (! $heartbeat->healthy()) {
             $add('action', 'Scheduled emails aren’t running',
-                $lastRun ? 'Last run '.now()->parse($lastRun)->diffForHumans().'. Launch reminders and results won’t go out.' : 'The scheduler has never run. Launch reminders and results won’t go out until the cron job is set up.',
+                $lastRun ? 'Last run '.$lastRun->diffForHumans().'. Launch reminders and results won’t go out.' : 'The scheduler has never run. Launch reminders and results won’t go out until the cron job is set up.',
                 'Check system', route('admin.system'));
         }
 

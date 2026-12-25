@@ -42,11 +42,51 @@ jobs:
       - name: Run tests
         run: php artisan test
 
+  # Hostinger sometimes doesn't answer GitHub. deploy.sh is safe to run again, so a failed
+  # first try hands over to "deploy-retry", which starts on a new machine (and address).
   deploy:
     needs: test
     runs-on: ubuntu-latest
+    outputs:
+      done: ${{ steps.ssh.outcome == 'success' }}
     steps:
       - name: Deploy to Hostinger
+        id: ssh
+        continue-on-error: true
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd "${{ secrets.APP_PATH }}"
+            bash deploy.sh
+
+  deploy-retry:
+    needs: deploy
+    if: needs.deploy.outputs.done != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Second try
+        id: second
+        continue-on-error: true
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd "${{ secrets.APP_PATH }}"
+            bash deploy.sh
+
+      - name: Wait a minute
+        if: steps.second.outcome != 'success'
+        run: sleep 60
+
+      - name: Last try
+        if: steps.second.outcome != 'success'
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}

@@ -5,6 +5,7 @@
             ['Overview', '#overview', 'chart'],
             ['Launches', '#launches', 'grid'],
             ['Your upvotes', '#upvotes', 'chevron-up'],
+            ['Saved apps', auth()->user()->profileUrl().'#saved', 'bookmark'],
             ['Public profile', route('profile', auth()->user()->username), 'user'],
             ['Account', route('account'), 'code'],
         ];

@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Services\Heartbeat;
 use App\Services\Payments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Throwable;
@@ -15,17 +15,16 @@ use Throwable;
 /** Health checks for everything the site depends on, with fixes in plain words. */
 class SystemController extends Controller
 {
-    public function index(Payments $payments)
+    public function index(Payments $payments, Heartbeat $heartbeat)
     {
         $gateway = $payments->gateway();
-        $lastRun = Cache::get('rankedlaunch.scheduler_last_run');
-        $hoursSince = $lastRun ? now()->diffInHours($lastRun) : null;
+        $lastRun = $heartbeat->lastRun();
         $production = app()->isProduction();
 
         $checks = [
             // [label, ok?, detail, how to fix]
-            ['Scheduled tasks (cron)', $lastRun && $hoursSince < 2,
-                $lastRun ? 'Last run '.now()->parse($lastRun)->diffForHumans() : 'Never run',
+            ['Scheduled tasks (cron)', $heartbeat->healthy(),
+                $lastRun ? 'Last run '.$lastRun->diffForHumans() : 'Never run',
                 'In hPanel → Cron Jobs add an hourly job (minute 0): php '.base_path('artisan').' launches:send-emails'],
             ['Email delivery', config('mail.default') !== 'log',
                 'Mailer: '.config('mail.default').', from '.config('mail.from.address'),

@@ -21,11 +21,11 @@ class SiteFetcher
     /**
      * The page after redirects, or null when it can't be reached.
      *
-     * @return array{status: int, url: string, body: string}|null
+     * @return array{status: int, url: string, body: string, headers: array<string, string>, ms: int}|null
      */
-    public function get(string $url): ?array
+    public function get(string $url, int $seconds = self::TOTAL_SECONDS): ?array
     {
-        $deadline = microtime(true) + self::TOTAL_SECONDS;
+        $deadline = microtime(true) + $seconds;
 
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
             $parts = parse_url($url);
@@ -42,6 +42,8 @@ class SiteFetcher
             if (! $addresses || array_filter($addresses, fn (string $ip) => ! $this->isPublic($ip))) {
                 return null;
             }
+
+            $started = microtime(true);
 
             try {
                 $response = Http::timeout((int) min(6, $remaining))->connectTimeout(4)
@@ -74,7 +76,13 @@ class SiteFetcher
                 continue;
             }
 
-            return ['status' => $response->status(), 'url' => $url, 'body' => $response->body()];
+            return [
+                'status' => $response->status(),
+                'url' => $url,
+                'body' => $response->body(),
+                'headers' => array_change_key_case(array_map(fn (array $values) => implode(', ', $values), $response->headers())),
+                'ms' => (int) ((microtime(true) - $started) * 1000),
+            ];
         }
 
         return null;

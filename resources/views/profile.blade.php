@@ -83,7 +83,7 @@
             @endif
         </section>
         @if (auth()->id() === $maker->id)
-            <section data-reveal>
+            <section id="saved" class="scroll-mt-24" data-reveal>
                 <h2 class="group-header"><span>Saved</span><span class="text-[0.8125rem] font-normal text-ink-2">Only you can see this</span></h2>
                 @if ($saved->isNotEmpty())
                     <div class="tray">

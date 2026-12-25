@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Notifications\AwardWon;
 use App\Notifications\LaunchIsLive;
+use App\Services\Heartbeat;
 use App\Services\MakerMailer;
 use App\Services\Payments;
 use Illuminate\Console\Attributes\Description;
@@ -67,7 +68,7 @@ class SendLaunchEmails extends Command
             }
         }
 
-        Cache::forever('rankedlaunch.scheduler_last_run', now()->toIso8601String());
+        app(Heartbeat::class)->beat();
 
         $this->info("Sent {$sent} launch ".str('email')->plural($sent).", {$reminded} launch ".str('reminder')->plural($reminded).'.');
 

@@ -37,6 +37,8 @@ class Product extends Model
             'review_notes' => 'array',
             'auto_approved_at' => 'datetime',
             'checkout_reminded_at' => 'datetime',
+            'audit' => 'array',
+            'audited_at' => 'datetime',
         ];
     }
 

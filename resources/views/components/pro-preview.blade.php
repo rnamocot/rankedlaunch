@@ -10,9 +10,9 @@
         <div>
             <x-pro-badge size="md" />
             <h2 id="pro-preview" class="mt-4 text-[2rem] font-bold leading-[1.08] tracking-[-0.04em] sm:text-[2.5rem]">See what your launch really did.</h2>
-            <p class="mt-3 text-ink-2">Pro shows how people found your app, which sites sent them and how many visited your site.</p>
+            <p class="mt-3 text-ink-2">Pro shows how people found your app, which sites sent them and how many visited your site. The website audit shows what to fix before they arrive.</p>
             <ul class="mt-5 space-y-2.5 text-sm font-medium">
-                @foreach (['Traffic sources by name', 'Daily views and website visits', 'Your best day and click-through rate'] as $point)
+                @foreach (['Traffic sources by name', 'Daily views and website visits', 'Your best day and click-through rate', 'Full website audit with every fix'] as $point)
                     <li class="flex items-center gap-2.5"><x-icon name="check" :size="16" :stroke="2.25" /> {{ $point }}</li>
                 @endforeach
             </ul>
@@ -53,6 +53,18 @@
                         @endforeach
                     </div>
                 @endforeach
+            </div>
+            <div class="card mt-1.5 flex flex-wrap items-center gap-x-5 gap-y-4 p-5">
+                <div class="audit-ring" style="--score: 82" role="img" aria-label="Example score: 82 out of 100"><span>82</span></div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-semibold">Website audit</p>
+                    <p class="mt-0.5 text-sm text-ink-2">Search, sharing, mobile and speed</p>
+                </div>
+                <ul class="grid gap-2 text-sm">
+                    @foreach (['Add a share image' => 'close', 'Shorten your page title' => 'minus', 'Fits phone screens' => 'check'] as $label => $icon)
+                        <li class="flex items-center gap-2"><x-icon :name="$icon" :size="14" :stroke="2.25" class="shrink-0 text-ink-2" /> {{ $label }}</li>
+                    @endforeach
+                </ul>
             </div>
         </figure>
     </div>
