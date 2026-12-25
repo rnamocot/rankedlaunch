@@ -32,6 +32,9 @@ class Settings
         'Unfinished payments' => [
             'checkout_reminders' => ['Email people who didn’t finish paying', 'bool', 'One email per app, about 3 hours after they leave checkout. Never sent if they paid or unsubscribed.'],
         ],
+        'Newsletter' => [
+            'newsletter.enabled' => ['Send the Monday newsletter', 'bool', 'Last week’s top 10 launches and one guide, sent to subscribers on Mondays from 13:00 UTC. Skipped in weeks with fewer than 3 launches.'],
+        ],
         'Prices' => [
             'plans.pro.price' => ['Pro (USD)', 'money', 'Regular one-time price, after the launch offer.'],
             'plans.pro.featured_days' => ['Days featured', 'int', 'How long Pro launches stay featured on the homepage, category and Discover.'],

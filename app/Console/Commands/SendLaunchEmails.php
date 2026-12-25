@@ -12,6 +12,7 @@ use App\Notifications\MakerLaunched;
 use App\Services\Heartbeat;
 use App\Services\IndexNow;
 use App\Services\MakerMailer;
+use App\Services\Newsletter;
 use App\Services\Payments;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
@@ -72,6 +73,7 @@ class SendLaunchEmails extends Command
         }
 
         $this->tellFollowers();
+        app(Newsletter::class)->sendDue();
         app(IndexNow::class)->submitNewLaunches();
 
         app(Heartbeat::class)->beat();

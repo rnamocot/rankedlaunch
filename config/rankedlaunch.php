@@ -49,6 +49,17 @@ return [
     // One email to people who opened checkout and left, a few hours later.
     'checkout_reminders' => true,
 
+    /*
+     * The Monday newsletter: sent from this hour (UTC), a batch per hourly run so the mail host
+     * never throttles us, and skipped when last week had fewer than min_launches.
+     */
+    'newsletter' => [
+        'enabled' => true,
+        'hour' => 13,
+        'per_run' => (int) env('RL_NEWSLETTER_PER_RUN', 50),
+        'min_launches' => 3,
+    ],
+
     'pro_offers' => [
         'enabled' => (bool) env('RL_PRO_OFFERS', true),
         'days' => [3, 10, 24],

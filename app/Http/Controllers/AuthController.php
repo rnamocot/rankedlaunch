@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -44,7 +46,10 @@ class AuthController extends Controller
         ]);
 
         $user = User::create($data);
-        \App\Models\ActivityLog::record('signup', "{$user->name} signed up with email", user: $user);
+        if ($request->boolean('newsletter')) {
+            Subscriber::join($user->email, 'signup');
+        }
+        ActivityLog::record('signup', "{$user->name} signed up with email", user: $user);
 
         Auth::login($user, remember: true);
         $request->session()->regenerate();

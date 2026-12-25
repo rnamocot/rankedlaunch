@@ -15,10 +15,7 @@ class SubscribeController extends Controller
             'website' => ['prohibited'], // honeypot: bots fill hidden fields
         ]);
 
-        Subscriber::updateOrCreate(
-            ['email' => mb_strtolower($data['email'])],
-            ['source' => $data['source'] ?? null, 'unsubscribed_at' => null],
-        );
+        Subscriber::join($data['email'], $data['source'] ?? null);
 
         return back()->with('subscribed', true)->withFragment('newsletter');
     }

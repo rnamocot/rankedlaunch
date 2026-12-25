@@ -13,7 +13,7 @@
                 <input type="hidden" name="source" value="{{ $source }}">
                 <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
                 <label for="newsletter-email-{{ $source }}" class="sr-only">Email</label>
-                <input id="newsletter-email-{{ $source }}" name="email" type="email" required placeholder="you@company.com" class="input !h-10 min-w-0 flex-1 sm:w-60">
+                <input id="newsletter-email-{{ $source }}" name="email" type="email" required value="{{ old('email', auth()->user()?->deliverableEmail()) }}" placeholder="you@company.com" class="input !h-10 min-w-0 flex-1 sm:w-60">
                 <button class="btn btn-primary shrink-0">Subscribe</button>
             </form>
         @endif

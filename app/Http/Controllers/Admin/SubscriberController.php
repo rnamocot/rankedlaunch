@@ -3,12 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\WeeklyNewsletter;
 use App\Models\Subscriber;
+use App\Services\Newsletter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class SubscriberController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, Newsletter $newsletter)
     {
         $q = trim((string) $request->query('q'));
 
@@ -20,9 +27,37 @@ class SubscriberController extends Controller
         return view('admin.subscribers', [
             'subscribers' => $subscribers,
             'q' => $q,
+            'monday' => $newsletter->nextMonday(),
+            'issue' => $newsletter->issue($newsletter->nextMonday()),
+            'lastSent' => Subscriber::max('newsletter_sent_at'),
             'active' => Subscriber::whereNull('unsubscribed_at')->count(),
             'week' => Subscriber::where('created_at', '>=', now()->subDays(7))->count(),
         ]);
+    }
+
+    /** The next issue so far, shown in an iframe. Its unsubscribe link goes nowhere, so testing can't remove anyone. */
+    public function preview(Newsletter $newsletter): Response
+    {
+        return response((new WeeklyNewsletter($newsletter->issue($newsletter->nextMonday()), route('home')))->render());
+    }
+
+    public function test(Request $request, Newsletter $newsletter): RedirectResponse
+    {
+        $email = $request->user()->deliverableEmail();
+
+        if (! $email) {
+            return back()->withErrors(['email' => 'Your account has no real email address to send to.']);
+        }
+
+        try {
+            Mail::to($email)->send(new WeeklyNewsletter($newsletter->issue($newsletter->nextMonday()), route('home')));
+        } catch (Throwable $e) {
+            Log::error('Newsletter test failed', ['error' => $e->getMessage()]);
+
+            return back()->withErrors(['email' => 'Sending failed: '.str($e->getMessage())->limit(140)]);
+        }
+
+        return back()->with('status', "Test newsletter sent to {$email}.");
     }
 
     public function toggle(Subscriber $subscriber)

@@ -33,6 +33,10 @@
                     <input id="password" name="password" type="password" required autocomplete="new-password" class="input">
                     @error('password')<p class="field-error">{{ $message }}</p>@else<p class="field-hint">At least 8 characters.</p>@enderror
                 </div>
+                <label class="flex items-center gap-2.5 text-sm text-ink-2">
+                    <input type="checkbox" name="newsletter" value="1" @checked(old('newsletter')) class="size-4 accent-[var(--ink)]">
+                    Email me the top launches every Monday
+                </label>
                 <button class="btn btn-primary btn-lg w-full">Create account</button>
             </form>
         </div>

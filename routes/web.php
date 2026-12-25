@@ -106,6 +106,8 @@ Route::post('/webhooks/paypal', [CheckoutController::class, 'paypalWebhook'])->n
 // Unsubscribe from promotional emails (signed links; POST is one-click, CSRF-exempt in bootstrap/app.php)
 Route::get('/email/unsubscribe/{user}', [EmailUnsubscribeController::class, 'show'])->middleware('signed')->name('email.unsubscribe');
 Route::post('/email/unsubscribe/{user}', [EmailUnsubscribeController::class, 'oneClick'])->middleware('signed');
+Route::get('/email/unsubscribe/newsletter/{subscriber}', [EmailUnsubscribeController::class, 'newsletter'])->middleware('signed')->name('newsletter.unsubscribe');
+Route::post('/email/unsubscribe/newsletter/{subscriber}', [EmailUnsubscribeController::class, 'newsletterOneClick'])->middleware('signed');
 // Buyer lands here after approving on PayPal; we capture the money, then send them to their launch.
 Route::get('/checkout/{payment}/paypal', [CheckoutController::class, 'paypalReturn'])->name('checkout.paypal.return');
 
@@ -200,6 +202,8 @@ Route::middleware(['auth', 'admin', 'admin.seen'])->prefix('admin')->name('admin
 
     Route::get('/subscribers', [SubscriberController::class, 'index'])->name('subscribers.index');
     Route::get('/subscribers.csv', [SubscriberController::class, 'export'])->name('subscribers');
+    Route::get('/newsletter/preview', [SubscriberController::class, 'preview'])->name('newsletter.preview');
+    Route::post('/newsletter/test', [SubscriberController::class, 'test'])->middleware('throttle:10,1')->name('newsletter.test');
     Route::post('/subscribers/{subscriber}/toggle', [SubscriberController::class, 'toggle'])->name('subscribers.toggle');
 
     Route::get('/categories', [App\Http\Controllers\Admin\CategoryController::class, 'index'])->name('categories');
