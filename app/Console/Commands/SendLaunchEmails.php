@@ -161,7 +161,6 @@ class SendLaunchEmails extends Command
         return $sent;
     }
 
-    /** "Notify me" subscribers hear about launches that went live today. */
     /** A maker's followers hear about today's launches in their notifications (no email). */
     private function tellFollowers(): void
     {
@@ -175,6 +174,7 @@ class SendLaunchEmails extends Command
             });
     }
 
+    /** "Notify me" subscribers hear about launches that went live today. */
     private function sendLaunchReminders(): int
     {
         $count = 0;

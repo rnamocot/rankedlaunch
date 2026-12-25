@@ -67,4 +67,18 @@ class GuestVoteTest extends TestCase
         $this->postJson('/apps/secret/vote/remember')->assertNotFound();
         $this->get('/apps/secret/vote/remember')->assertStatus(405);
     }
+
+    public function test_apps_without_upvotes_invite_the_first_one(): void
+    {
+        $app = Product::create([
+            'user_id' => User::factory()->create()->id, 'name' => 'Fresh', 'slug' => 'fresh', 'url' => 'https://fresh.test', 'tagline' => 'Brand new',
+            'description' => str_repeat('x', 50), 'status' => 'approved', 'launch_date' => today(),
+        ]);
+
+        $this->get('/apps/fresh')->assertSee('Be the first to upvote</span>', false);
+        $this->get('/')->assertSee('Be first</span>', false);
+
+        $app->forceFill(['votes_count' => 3])->save();
+        $this->get('/apps/fresh')->assertDontSee('Be the first to upvote</span>', false)->assertSee('3</span>', false);
+    }
 }

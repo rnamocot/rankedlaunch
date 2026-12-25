@@ -73,6 +73,18 @@ class LaunchEmailsTest extends TestCase
         $this->assertSame(['approved', 'rejected'], $this->sentTypes());
     }
 
+    public function test_live_email_has_a_ready_made_post(): void
+    {
+        $p = $this->product(['name' => 'Tom & Co', 'slug' => 'tom-co', 'tagline' => 'Notes <fast>', 'status' => 'approved', 'launch_date' => today()]);
+        $mail = new LaunchEmail($p, 'live');
+
+        $mail->assertSeeInHtml('Tom & Co is live on RankedLaunch today.');
+        $mail->assertSeeInHtml('Notes <fast>'); // escaped, never raw HTML
+        $mail->assertSeeInHtml('https://x.com/intent/post?text=Tom%20%26%20Co%20is%20live', false);
+        $mail->assertSeeInText('Tom & Co is live on RankedLaunch today.');
+        $mail->assertSeeInText(route('product', $p));
+    }
+
     public function test_scheduled_emails_go_out_once_each(): void
     {
         Mail::fake();

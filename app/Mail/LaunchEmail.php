@@ -147,13 +147,18 @@ class LaunchEmail extends Mailable
                 'cta' => ['Open your launch hub', $hub],
             ],
             'live' => [
-                'subject' => "{$name} is live on RankedLaunch",
-                'preheader' => "Voting is open until {$closesAt}.",
+                'subject' => "{$name} is live: here’s your launch post",
+                'preheader' => "Ready to share. Voting is open until {$closesAt}.",
                 'heading' => "{$name} is live",
                 'lines' => [
-                    "Voting is open until {$closesAt}. Share your page now: launches that get votes early stay near the top all day.",
-                    'Your share image updates with your rank, so every post you make looks right.',
+                    "Voting is open until {$closesAt}. The people most likely to upvote are the ones who already know your app, so tell them first. Here’s a post you can use as it is or change:",
                 ],
+                'post' => $p->launchPost(),
+                'postLinks' => [
+                    'Post on X' => 'https://x.com/intent/post?text='.rawurlencode($p->launchPost()),
+                    'Share on LinkedIn' => 'https://www.linkedin.com/sharing/share-offsite/?url='.rawurlencode($public),
+                ],
+                'outro' => 'Two more quick ones: send the link directly to a few of your users, and reply to every comment on your page.',
                 'cta' => ['See your launch', $public],
                 'secondary' => ['Share kit and live stats', $hub],
             ],

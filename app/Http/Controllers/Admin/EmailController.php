@@ -24,7 +24,7 @@ class EmailController extends Controller
         'approved' => ['Approved', 'When you approve a listing in Review.'],
         'rejected' => ['Rejected', 'When you reject a listing (includes your reason).'],
         'tomorrow' => ['Launching tomorrow', 'The day before launch, with a checklist.'],
-        'live' => ['You’re live', 'On launch day, when the app goes live.'],
+        'live' => ['You’re live', 'On launch day, when the app goes live, with a ready-made post to share.'],
         'results' => ['Results', 'The day after launch: rank, upvotes, visits.'],
         'pro_offer' => ['Pro offer 1', '3 days after a Free launch: their numbers and a second launch week.'],
         'pro_offer_2' => ['Pro offer 2', '10 days after a Free launch: see where visitors come from.'],

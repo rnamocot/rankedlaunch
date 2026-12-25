@@ -85,6 +85,12 @@ class Product extends Model
         return $this->hasMany(Payment::class);
     }
 
+    /** The ready-made launch-day post, used by the share kit and the "you're live" email. */
+    public function launchPost(): string
+    {
+        return "{$this->name} is live on RankedLaunch today.\n\n{$this->tagline}\n\nIf you have a second, I'd love your feedback and an upvote:\n".route('product', $this);
+    }
+
     public function saleListing(): HasOne
     {
         return $this->hasOne(SaleListing::class);

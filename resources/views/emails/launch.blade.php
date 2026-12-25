@@ -41,6 +41,19 @@
                                 <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#3a3a3d;">{{ $line }}</p>
                             @endforeach
 
+                            @isset($post)
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 18px;background:#f3f3f4;border-radius:14px;">
+                                    <tr><td style="padding:18px 20px;font-size:14px;line-height:1.6;color:#171717;">
+                                        {!! nl2br(e($post)) !!}
+                                        <div style="margin-top:14px;font-size:14px;font-weight:600;">
+                                            @foreach ($postLinks as $label => $url)
+                                                <a href="{{ $url }}" style="color:#171717;margin-right:16px;">{{ $label }}</a>
+                                            @endforeach
+                                        </div>
+                                    </td></tr>
+                                </table>
+                            @endisset
+
                             @isset($list)
                                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 16px;">
                                     @foreach ($list as $item)

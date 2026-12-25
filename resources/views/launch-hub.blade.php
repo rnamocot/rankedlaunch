@@ -45,7 +45,7 @@
             ],
         ];
 
-        $shareLive = "{$product->name} is live on RankedLaunch today.\n\n{$product->tagline}\n\nIf you have a second, I'd love your feedback and an upvote:\n{$publicUrl}";
+        $shareLive = $product->launchPost();
         $sharePre = $launchDay ? "I'm launching {$product->name} on RankedLaunch on {$launchDay->format('l, M j')}.\n\n{$product->tagline}\n\nTake a look: {$product->url}" : null;
         // Best award wins: Year > Month > Week > Day, top 5 each (see Product::award()).
         $winLabel = $product->award()['label'] ?? null;

@@ -4,6 +4,16 @@
 {{ $line }}
 
 @endforeach
+@isset($post)
+---
+{!! $post !!}
+---
+
+@foreach ($postLinks as $label => $url)
+{{ $label }}: {!! $url !!}
+@endforeach
+
+@endisset
 @isset($list)
 @foreach ($list as $item)
 - {{ $item }}

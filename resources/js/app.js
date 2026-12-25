@@ -70,7 +70,8 @@ document.addEventListener('click', async (event) => {
             void el.offsetWidth; // restart the animation
             el.classList.add('is-bumped');
             const counter = el.querySelector('[data-count]');
-            if (counter) counter.textContent = count;
+            if (counter) counter.textContent = count || counter.dataset.zero || '0';
+            el.setAttribute('aria-label', count ? el.dataset.label : el.dataset.zeroLabel);
         });
         const more = document.querySelector(`[data-after-vote="${CSS.escape(slug)}"]`);
         if (more && voted) more.hidden = false;

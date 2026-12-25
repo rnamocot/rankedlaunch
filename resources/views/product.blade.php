@@ -98,7 +98,7 @@
                 <x-toggle-button :url="route('bookmark', $product)" :active="$isSaved" icon="bookmark" on="Saved" off="Save" :label="'Save '.$product->name" />
             @endif
             @if ($product->isLive())
-                <x-vote-button :product="$product" :voted-ids="$votedIds" class="!h-10 !w-auto !flex-row !gap-1.5 !rounded-full !px-5 text-[0.9375rem]" />
+                <x-vote-button :product="$product" :voted-ids="$votedIds" zero="Be the first to upvote" class="!h-10 !w-auto !flex-row !gap-1.5 !rounded-full !px-5 text-[0.9375rem]" />
             @endif
             <a href="{{ $product->outboundUrl() }}" target="_blank" rel="{{ $product->linkRel() }}" class="btn btn-primary btn-lg max-sm:w-full" data-track-click="{{ route('click', $product) }}">
                 Visit {{ Str::limit($product->name, 24) }} <x-icon name="arrow-up-right" :size="16" :stroke="2" />
