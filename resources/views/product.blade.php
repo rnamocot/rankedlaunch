@@ -3,17 +3,23 @@
         <x-jsonld :data="[
             '@context' => 'https://schema.org',
             '@graph' => array_values(array_filter([
-                [
+                array_filter([
                     '@type' => 'SoftwareApplication',
                     'name' => $product->name,
-                    'description' => $product->tagline,
+                    'headline' => $product->tagline,
+                    'description' => Str::limit(Str::squish(strip_tags($product->description)), 1000),
+                    'mainEntityOfPage' => route('product', $product),
+                    'screenshot' => $product->screenshotUrls()[0] ?? null,
+                    'author' => $product->user && ! $product->isListing() ? ['@type' => 'Person', 'name' => $product->user->name, 'url' => $product->user->profileUrl()] : null,
+                    'offers' => $product->pricing_type === 'free' ? ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'] : null,
+                    'dateModified' => $product->updated_at?->toDateString(),
                     'url' => $product->url,
                     'image' => $product->logoUrl(),
                     'applicationCategory' => $product->category?->name,
                     'operatingSystem' => 'Web',
                     'datePublished' => $product->launch_date?->toDateString(),
                     'interactionStatistic' => ['@type' => 'InteractionCounter', 'interactionType' => 'https://schema.org/LikeAction', 'userInteractionCount' => $product->votes_count],
-                ],
+                ]),
                 [
                     '@type' => 'BreadcrumbList',
                     'itemListElement' => array_values(array_filter([
@@ -74,6 +80,9 @@
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-on-ink"><x-icon name="medal" :size="14" class="text-[var(--accent)]" />{{ $award['label'] }}</span>
                     @elseif ($isToday && $dailyRank)
                         <span class="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-on-ink">#{{ $dailyRank }} today</span>
+                    @endif
+                    @if ($sale)
+                        <a href="#for-sale" class="inline-flex items-center rounded-full bg-fill px-2.5 py-1 text-xs font-semibold hover:bg-fill-strong">For sale · ${{ number_format($sale->price) }}</a>
                     @endif
                     <span class="meta flex">
                         @if ($product->category)<span>{{ $product->category->name }}</span>@endif
@@ -182,6 +191,10 @@
         </article>
 
         <aside class="space-y-6" data-float-sidebar>
+            @if ($sale)
+                @include('partials.sale-panel')
+            @endif
+
             {{-- Directory listing: imported, so it never ranks; the maker can claim it --}}
             @if ($product->isListing())
                 <section class="card p-5">
@@ -281,6 +294,9 @@
                             </span>
                         @endif
                     </a>
+                    @if (auth()->id() !== $product->user_id)
+                        <x-toggle-button :url="route('follow', $product->user->username)" :active="$isFollowing" icon="plus" on="Following" off="Follow maker" :label="'Follow '.$product->user->name" class="mt-2 w-full justify-center" />
+                    @endif
                 </section>
             @endif
 

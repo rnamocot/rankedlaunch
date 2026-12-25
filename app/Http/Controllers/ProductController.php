@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use App\Models\CommentVote;
 use App\Models\Product;
+use App\Models\SaleListing;
 use App\Services\TrafficSource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -62,6 +63,8 @@ class ProductController extends Controller
 
         return view('product', [
             'nextApps' => $nextApps,
+            'isFollowing' => $user && $maker && $user->following()->whereKey($maker->id)->exists(),
+            'sale' => SaleListing::open()->where('product_id', $product->id)->first(),
             'product' => $product,
             'isOwner' => $isOwner,
             'dailyRank' => $product->dailyRank(),

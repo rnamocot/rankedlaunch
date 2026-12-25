@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Blog;
+use App\Services\IndexNow;
 
 /**
  * Machine-readable entry points: robots.txt, llms.txt (for AI assistants),
@@ -50,13 +52,21 @@ class DiscoveryController extends Controller
         return response($body)->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 
-    public function llms()
+    public function indexNowKey(IndexNow $indexNow)
+    {
+        return response($indexNow->key())->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    public function llms(Blog $blog)
     {
         $top = Product::launchedBetween(today()->startOfWeek(), today())->with('category')->ranked()->limit(10)->get();
-        $categories = Category::whereHas('products', fn ($q) => $q->live())->orderBy('sort')->get();
+        $categories = Category::whereHas('products', fn ($q) => $q->live())->withCount(['products' => fn ($q) => $q->live()])->orderBy('sort')->get();
+        $newest = Product::launched()->latest('launch_date')->latest('id')->limit(30)->get();
+        $total = Product::live()->count();
+        $posts = $blog->all();
 
         return response()
-            ->view('discovery.llms', compact('top', 'categories'))
+            ->view('discovery.llms', compact('top', 'categories', 'newest', 'total', 'posts'))
             ->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 

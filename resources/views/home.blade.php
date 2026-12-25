@@ -10,66 +10,40 @@
         ]" />
     </x-slot:head>
     @php
-        $faces = $today->concat($week)->unique('id')->take(4);
         $spots = $spotlight['products'] ?? collect();
     @endphp
 
     @include('partials.home-rails')
 
-    {{-- App Store "Today" header: small date, large title --}}
-    <header class="mx-auto flex max-w-[90rem] items-end justify-between gap-4 px-4 pt-8 sm:px-6 sm:pt-10">
-        <div class="intro">
-            <p class="ios-date"><time datetime="{{ today()->toDateString() }}">{{ today()->format('l, F j') }}</time></p>
-            <h1 class="ios-large-title">Today<span class="sr-only"> on RankedLaunch, the daily launch board for indie makers</span></h1>
-        </div>
-        @auth
-            <a href="{{ route('dashboard') }}" class="mb-1 shrink-0" aria-label="Your dashboard">
-                <x-avatar :user="auth()->user()" class="size-10 text-sm" />
-            </a>
-        @else
-            <a href="{{ route('submit') }}" class="btn btn-secondary btn-sm mb-1.5 hidden shrink-0 sm:inline-flex">Launch</a>
-        @endauth
-    </header>
-
-    {{-- Story cards --}}
-    <section class="mx-auto mt-5 grid max-w-[90rem] grid-cols-1 gap-5 px-4 sm:px-6 lg:grid-cols-3">
+    {{-- Hero: the pitch with today's launches beside it, then the spotlight app and a guide --}}
+    <section class="mx-auto grid max-w-[90rem] grid-cols-1 gap-5 px-4 pt-5 sm:px-6 sm:pt-7 lg:grid-cols-3">
         {{-- The pitch, over the particle network --}}
-        <article class="story-card relative isolate flex flex-col justify-between gap-10 p-6 sm:p-8 lg:col-span-2" data-reveal>
+        <article class="story-card relative isolate flex flex-col justify-between gap-7 p-6 sm:p-8 lg:col-span-2" data-reveal>
             {{-- Particles only: the spotlight card beside it already shows the featured app --}}
             <x-hero-backdrop :fade="false" />
-            <div>
-                <p class="story-eyebrow">The daily launch board for indie makers</p>
-                <h2 class="display mt-3 !text-[clamp(2.25rem,5vw,3.5rem)]">Launch your product.<br><span class="text-ink-3">Climb the ranks.</span></h2>
-                <p class="mt-4 max-w-lg text-[1.0625rem] leading-relaxed text-ink-2">
-                    List your app today or pick your launch day. Get upvotes, early users, a backlink that lasts, and a badge to prove your rank.
-                </p>
-                <div class="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <a href="{{ route('submit') }}" class="btn btn-primary btn-lg !h-[3.25rem] min-[380px]:!pl-2.5 !pr-5">
-                        @if ($faces->isNotEmpty())
-                            <span class="hidden -space-x-2 min-[380px]:flex">
-                                @foreach ($faces as $face)
-                                    <span class="app-icon size-8 !rounded-[0.55rem] ring-2 ring-[#2a2a2c]"><img src="{{ $face->logoUrl() }}" alt=""></span>
-                                @endforeach
-                            </span>
-                        @endif
-                        <span class="ml-1">Launch your product</span>
-                        <x-icon name="arrow-right" :size="16" :stroke="2" />
-                    </a>
-                    <a href="{{ route('discover') }}" class="btn btn-outline btn-lg">Explore apps</a>
+            <div class="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] xl:items-center">
+                <div>
+                    <p class="story-eyebrow">The daily launch board for indie makers</p>
+                    <h1 class="display mt-3 !text-[clamp(2.25rem,3.4vw,3.125rem)]">Launch your product.<br><span class="text-ink-3">Climb the ranks.</span></h1>
+                    <p class="mt-4 max-w-lg text-[1.0625rem] leading-relaxed text-ink-2">
+                        List your app today or pick your launch day. Get upvotes, early users, a backlink that lasts, and a badge to prove your rank.
+                    </p>
+                    <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                        <a href="{{ route('submit') }}" class="btn btn-primary btn-lg !h-[3.25rem]">Launch your product <x-icon name="arrow-right" :size="16" :stroke="2" /></a>
+                        <a href="{{ route('discover') }}" class="btn btn-outline btn-lg !h-[3.25rem]">Explore apps</a>
+                    </div>
+                    <p class="mt-3 text-sm text-ink-2">Free to list. No card needed.</p>
                 </div>
-                <p class="mt-3 text-sm text-ink-2">Free to list. No card needed.</p>
+                @include('partials.hero-launches')
             </div>
 
-            <div class="flex flex-col gap-7">
-                <x-flip-clock :to="today('UTC')->addDay()" label="Today’s voting closes in" />
-                <dl class="grid grid-cols-2 gap-x-6 gap-y-5 min-[480px]:grid-cols-3">
-                    @foreach ($heroStats as $key => [$label, $value])
-                        <div class="hero-stat flex flex-col-reverse">
-                            <dd class="flex items-center gap-2 text-[1.625rem] font-bold leading-none tabular-nums tracking-[-0.035em]">
-                                @if ($key === 'live')<span class="live-dot" aria-hidden="true"></span>@endif
-                                <span @if (in_array($key, ['live', 'today'])) data-presence="{{ $key }}" @endif data-countup="{{ $value }}">{{ number_format($value) }}</span>
-                            </dd>
-                            <dt class="mb-2">{{ $label }}</dt>
+            <div class="flex flex-col gap-6 border-t border-line pt-6 xl:flex-row xl:items-center xl:justify-between">
+                <x-flip-clock class="hero-clock" :to="today('UTC')->addDay()" label="Today’s voting closes in" />
+                <dl class="grid grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
+                    @foreach (Arr::except($heroStats, 'live') as $key => [$label, $value])
+                        <div class="flex flex-col-reverse">
+                            <dd class="text-[1.5rem] font-bold leading-none tabular-nums tracking-[-0.035em]"><span @if ($key === 'today') data-presence="today" @endif data-countup="{{ $value }}">{{ number_format($value) }}</span></dd>
+                            <dt class="mb-2 text-xs font-medium text-ink-2">{{ $label }}</dt>
                         </div>
                     @endforeach
                 </dl>
@@ -80,7 +54,7 @@
         @if ($spots->isNotEmpty())
             @php($isFeaturedSpot = $spotlight['accent'])
             {{-- Logo on a "stage" with slowly orbiting rings; featured adds a warm glow, border light and the ribbon (.spotlight in app.css) --}}
-            <article class="story-card spotlight group relative isolate flex min-h-[28rem] flex-col {{ $isFeaturedSpot ? 'spotlight-featured' : '' }}" data-reveal
+            <article class="story-card spotlight group relative isolate flex min-h-[25rem] flex-col {{ $isFeaturedSpot ? 'spotlight-featured' : '' }}" data-reveal
                      @if ($isFeaturedSpot) data-featured-spot aria-roledescription="carousel" aria-label="Featured apps" @endif>
                 @if ($isFeaturedSpot)
                     <span class="featured-glow" aria-hidden="true"><span></span></span>

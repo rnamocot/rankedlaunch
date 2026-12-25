@@ -23,6 +23,7 @@ use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\EmailUnsubscribeController;
 use App\Http\Controllers\EngagementController;
+use App\Http\Controllers\FollowController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\MakersController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\PresenceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RankingController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ShareImageController;
 use App\Http\Controllers\SitemapController;
@@ -66,6 +68,7 @@ Route::get('/category/{category}', [CategoryController::class, 'show'])->name('c
 Route::get('/apps/{product}', [ProductController::class, 'show'])->name('product');
 Route::get('/apps/{product}/alternatives', [DiscoverController::class, 'alternatives'])->name('alternatives');
 Route::get('/discover', [DiscoverController::class, 'index'])->name('discover');
+Route::get('/for-sale', [SaleController::class, 'index'])->name('for-sale');
 Route::get('/surprise', [DiscoverController::class, 'surprise'])->middleware('throttle:60,1')->name('surprise');
 Route::get('/@{username}', [ProfileController::class, 'show'])->where('username', '[A-Za-z0-9_]{3,30}')->name('profile');
 Route::get('/pricing', fn (Pricing $pricing) => view('pricing', ['plans' => config('rankedlaunch.plans'), 'pricing' => $pricing]))->name('pricing');
@@ -81,6 +84,7 @@ Route::get('/badge/{product}.svg', [BadgeController::class, 'show'])->name('badg
 Route::get('/badge/{product}.png', [BadgeController::class, 'png'])->name('badge.png');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/robots.txt', [DiscoveryController::class, 'robots']);
+Route::get('/indexnow.txt', [DiscoveryController::class, 'indexNowKey'])->name('indexnow.key');
 Route::get('/llms.txt', [DiscoveryController::class, 'llms'])->name('llms');
 Route::get('/feed.xml', [DiscoveryController::class, 'feed'])->name('feed');
 Route::get('/launches.json', [DiscoveryController::class, 'json'])->name('launches.json');
@@ -128,6 +132,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard/{product}/date', [DashboardController::class, 'reschedule'])->name('launch.date');
     Route::post('/dashboard/{product}/date', [DashboardController::class, 'updateDate'])->middleware('throttle:10,1')->name('launch.reschedule');
     Route::post('/dashboard/{product}/audit', [DashboardController::class, 'audit'])->middleware('throttle:6,1')->name('launch.audit');
+    Route::post('/dashboard/{product}/sale', [SaleController::class, 'store'])->middleware('throttle:20,1')->name('sale.store');
+    Route::post('/dashboard/{product}/sale/sold', [SaleController::class, 'sold'])->name('sale.sold');
+    Route::delete('/dashboard/{product}/sale', [SaleController::class, 'destroy'])->name('sale.destroy');
+    Route::get('/apps/{product}/contact-seller', [SaleController::class, 'contact'])->name('sale.contact');
+    Route::post('/apps/{product}/inquiries', [SaleController::class, 'inquire'])->middleware('throttle:10,60')->name('sale.inquire');
     Route::post('/dashboard/{product}/upgrade', [SubmitController::class, 'upgrade'])->middleware('throttle:10,1')->name('launch.upgrade');
 
     Route::get('/account', [AccountController::class, 'edit'])->name('account');
@@ -140,6 +149,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/comments/{comment}/vote', [EngagementController::class, 'voteComment'])->middleware('throttle:60,1')->name('comments.vote');
     Route::post('/apps/{product}/bookmark', [EngagementController::class, 'bookmark'])->middleware('throttle:60,1')->name('bookmark');
     Route::post('/apps/{product}/remind', [EngagementController::class, 'remind'])->middleware('throttle:60,1')->name('remind');
+    Route::post('/@{username}/follow', FollowController::class)->where('username', '[A-Za-z0-9_]{3,30}')->middleware('throttle:60,1')->name('follow');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
     Route::post('/notifications/read', [NotificationController::class, 'markAllRead'])->name('notifications.read');
     Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');

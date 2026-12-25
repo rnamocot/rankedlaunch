@@ -79,6 +79,7 @@
                     ['Launch hub: live stats and share kit', true, true],
                     ['Analytics: traffic sources, devices, countries, daily trends', false, true],
                     ['Website audit: search, sharing, mobile and speed', 'Score and top 3 fixes, weekly', 'Every fix, any time'],
+                    ['Sell your app with a price, no commission', false, true],
                     ['Embeddable badge, upgrades if you win', true, true],
                     ['Review before going live', 'Quick review', 'None: live once paid'],
                 ],

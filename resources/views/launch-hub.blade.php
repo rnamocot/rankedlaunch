@@ -155,6 +155,10 @@
                 </section>
             @endif
 
+            @if ($canSell || ($paymentsAvailable && $isFree && $product->isRankable()))
+                @include('partials.sell-app')
+            @endif
+
             {{-- What happens next --}}
             <section>
                 <h2 class="group-header">What happens next</h2>

@@ -27,12 +27,14 @@
     $header = \Illuminate\Support\Facades\Cache::remember('header-stats:'.today()->toDateString(), 60, fn () => [
         'today' => \App\Models\Product::launched()->whereDate('launch_date', today())->count(),
         'apps' => \App\Models\Product::live()->count(),
+        'forSale' => \App\Models\SaleListing::open()->count(),
     ]);
     $hoursLeft = (int) floor(now('UTC')->diffInHours(today('UTC')->addDay()));
 
     $accountLinks = $me ? array_values(array_filter([
         ['My launches', route('dashboard').'#launches', 'grid'],
         ['Your upvotes', route('dashboard').'#upvotes', 'chevron-up'],
+        ['Makers you follow', $me->profileUrl().'#following', 'users'],
         ['Saved apps', $me->profileUrl().'#saved', 'bookmark'],
         ['Public profile', $me->profileUrl(), 'user'],
         ['Account settings', route('account'), 'code'],
@@ -66,11 +68,12 @@
         ],
         [
             'label' => 'Discover',
-            'active' => request()->routeIs('discover', 'alternatives', 'category'),
-            'links' => [
+            'active' => request()->routeIs('discover', 'alternatives', 'category', 'for-sale'),
+            'links' => array_values(array_filter([
                 ['All apps', route('discover'), 'grid', 'Browse every launch and listing'],
                 ['Surprise me', route('surprise'), 'eye', 'Open a random app few people have seen'],
-            ],
+                ($header['forSale'] ?? 0) > 0 ? ['Apps for sale', route('for-sale'), 'link', 'Buy a working app from its maker'] : null,
+            ])),
             'categories' => collect($footerCategories)->flatten(1)->take(12)->all(),
         ],
         [

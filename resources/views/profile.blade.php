@@ -24,9 +24,12 @@
                         <x-pro-badge size="md" label="Pro maker" />
                     @endif
                 </h1>
-                <p class="text-ink-2">{{ '@'.$maker->username }} · Maker since {{ $maker->created_at->format('M Y') }}</p>
+                <p class="text-ink-2">{{ '@'.$maker->username }} · Maker since {{ $maker->created_at->format('M Y') }} · {{ number_format($followers) }} {{ Str::plural('follower', $followers) }}</p>
                 @if ($maker->bio)<p class="mt-2 max-w-xl">{{ $maker->bio }}</p>@endif
                 <div class="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                    @if (auth()->id() !== $maker->id)
+                        <x-toggle-button :url="route('follow', $maker->username)" :active="$isFollowing" icon="plus" on="Following" off="Follow" :label="'Follow '.$maker->name" />
+                    @endif
                     @if ($maker->website)
                         <a href="{{ $maker->website }}" target="_blank" rel="nofollow noopener" class="btn btn-outline btn-sm"><x-icon name="link" :size="15" /> {{ Str::of(parse_url($maker->website, PHP_URL_HOST))->replaceStart('www.', '') }}</a>
                     @endif
@@ -83,6 +86,24 @@
             @endif
         </section>
         @if (auth()->id() === $maker->id)
+            <section id="following" class="scroll-mt-24" data-reveal>
+                <h2 class="group-header"><span>Makers you follow</span><span class="text-[0.8125rem] font-normal text-ink-2">Only you can see this</span></h2>
+                <ul class="card overflow-hidden">
+                    @forelse ($following as $followed)
+                        @php($latest = $followed->products->first())
+                        <li class="list-row flex items-center gap-3 px-4 py-3" style="--inset: 4rem">
+                            <x-avatar :user="$followed" class="size-10 text-sm" />
+                            <span class="min-w-0 flex-1">
+                                <a href="{{ $followed->profileUrl() }}" class="block truncate text-sm font-semibold hover:underline hover:underline-offset-4">{{ $followed->name }}</a>
+                                @if ($latest)<a href="{{ route('product', $latest) }}" class="block truncate text-xs text-ink-2 hover:text-ink">Latest: {{ $latest->name }}, {{ $latest->launch_date->format('M j') }}</a>@endif
+                            </span>
+                            <x-toggle-button :url="route('follow', $followed->username)" :active="true" icon="plus" on="Following" off="Follow" :label="'Follow '.$followed->name" />
+                        </li>
+                    @empty
+                        <li class="px-6 py-10 text-center text-sm text-ink-2">Follow a maker from their profile or app page. We’ll tell you when they launch something new.</li>
+                    @endforelse
+                </ul>
+            </section>
             <section id="saved" class="scroll-mt-24" data-reveal>
                 <h2 class="group-header"><span>Saved</span><span class="text-[0.8125rem] font-normal text-ink-2">Only you can see this</span></h2>
                 @if ($saved->isNotEmpty())

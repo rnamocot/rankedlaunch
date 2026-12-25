@@ -8,7 +8,9 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Notifications\AwardWon;
 use App\Notifications\LaunchIsLive;
+use App\Notifications\MakerLaunched;
 use App\Services\Heartbeat;
+use App\Services\IndexNow;
 use App\Services\MakerMailer;
 use App\Services\Payments;
 use Illuminate\Console\Attributes\Description;
@@ -16,6 +18,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
 use Throwable;
 
 #[Signature('launches:send-emails')]
@@ -67,6 +70,9 @@ class SendLaunchEmails extends Command
                 Log::error('Show HN import failed', ['error' => $e->getMessage()]);
             }
         }
+
+        $this->tellFollowers();
+        app(IndexNow::class)->submitNewLaunches();
 
         app(Heartbeat::class)->beat();
 
@@ -156,6 +162,19 @@ class SendLaunchEmails extends Command
     }
 
     /** "Notify me" subscribers hear about launches that went live today. */
+    /** A maker's followers hear about today's launches in their notifications (no email). */
+    private function tellFollowers(): void
+    {
+        Product::launched()->with('user')->whereDate('launch_date', today())->whereNull('followers_notified_at')
+            ->whereHas('user', fn ($maker) => $maker->whereNull('banned_at'))
+            ->each(function (Product $product) {
+                // Mark first so a crash mid-run never notifies twice.
+                $product->forceFill(['followers_notified_at' => now()])->saveQuietly();
+
+                Notification::send($product->user->followers()->whereNull('banned_at')->get(), new MakerLaunched($product));
+            });
+    }
+
     private function sendLaunchReminders(): int
     {
         $count = 0;

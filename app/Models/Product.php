@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Services\Awards;
+use App\Services\Payments;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -39,6 +41,7 @@ class Product extends Model
             'checkout_reminded_at' => 'datetime',
             'audit' => 'array',
             'audited_at' => 'datetime',
+            'followers_notified_at' => 'datetime',
         ];
     }
 
@@ -80,6 +83,11 @@ class Product extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function saleListing(): HasOne
+    {
+        return $this->hasOne(SaleListing::class);
     }
 
     /* ---------- Scopes ---------- */
@@ -254,6 +262,12 @@ class Product extends Model
     public function isRankable(): bool
     {
         return $this->isLive() && ! $this->isListing();
+    }
+
+    /** Selling is a Pro perk; while Pro isn't on sale, any launched app can be listed. */
+    public function canBeSold(): bool
+    {
+        return $this->isRankable() && ($this->isPro() || ! app(Payments::class)->available());
     }
 
     public function sourceLabel(): ?string

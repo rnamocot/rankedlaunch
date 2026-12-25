@@ -23,7 +23,15 @@ class ProfileController extends Controller
                 ->ranked()->get()
             : collect();
 
+        // Who you follow is private too; others only see follower counts.
+        $following = $request->user()?->is($user)
+            ? $user->following()->whereNull('banned_at')->with(['products' => fn ($q) => $q->launched()->latest('launch_date')])->latest('follows.created_at')->get()
+            : collect();
+
         return view('profile', [
+            'following' => $following,
+            'followers' => $user->followers()->count(),
+            'isFollowing' => (bool) $request->user()?->following()->whereKey($user->id)->exists(),
             'saved' => $saved,
             'maker' => $user,
             'launches' => $launches,

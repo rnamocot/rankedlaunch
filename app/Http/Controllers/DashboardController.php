@@ -118,6 +118,8 @@ class DashboardController extends Controller
             'justPaid' => $request->boolean('paid'),
             'canReschedule' => $this->reschedulable($product),
             // Pro launches get the full analytics panel; Free ones see a locked preview.
+            'canSell' => $product->canBeSold(),
+            'sale' => $product->saleListing()->with('inquiries.user')->first(),
             'audit' => $audits->report($product, $auditFull),
             'auditFull' => $auditFull,
             'auditCanRun' => $audits->canRun($product, $auditFull),

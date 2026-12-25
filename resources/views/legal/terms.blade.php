@@ -19,6 +19,13 @@
     <h2>Payments</h2>
     <p>Paid plans are one-time payments for a single launch, sold by RankedLaunch and processed securely by PayPal. Prices are shown before you pay. See our <a href="{{ route('refunds') }}">refund policy</a>.</p>
 
+    <h2>Apps for sale</h2>
+    <ul>
+        <li>Only list an app for sale if you own it and have the right to sell it. Prices, revenue and user numbers must be true.</li>
+        <li>RankedLaunch shows listings and passes on messages. We’re not a party to any sale, don’t handle the money, take no commission and don’t check sellers, buyers or their numbers.</li>
+        <li>Buyers and sellers are responsible for their own checks, contract, payment and handover. We recommend an escrow service.</li>
+    </ul>
+
     <h2>Backlinks and rankings</h2>
     <p>Paid launches include a dofollow link from their product page. We don’t promise any specific search ranking, traffic or number of votes.</p>
 

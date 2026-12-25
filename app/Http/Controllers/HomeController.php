@@ -81,7 +81,6 @@ class HomeController extends Controller
         $heroStats = [
             'live' => ['Here right now', $visitors['live']],
             'today' => ['Visitors today', $visitors['today']],
-            'launches' => ['Launching today', $today->count()],
             'clicks' => ['Visits sent to apps', (int) Product::live()->sum('clicks_count')],
             'apps' => ['All apps', Product::live()->count()],
             'members' => ['Members', User::whereNull('banned_at')->where('email', 'not like', '%'.User::PLACEHOLDER_DOMAIN)->count()],

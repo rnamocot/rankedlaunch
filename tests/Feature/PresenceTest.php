@@ -58,6 +58,6 @@ class PresenceTest extends TestCase
             ->assertJsonFragment(['type' => 'launch', 'product' => 'Acme'])
             ->assertDontSee('Secret Voter');
 
-        $this->get('/')->assertOk()->assertSee('Happening right now')->assertSee('Here right now');
+        $this->get('/')->assertOk()->assertSee('Happening right now')->assertSee('Visitors today');
     }
 }

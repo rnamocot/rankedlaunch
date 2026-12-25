@@ -2440,3 +2440,14 @@ body.ios main .vote[aria-pressed='true'] {
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
 }
+
+/* Homepage hero: a smaller flip clock, so the clock and stats share one row */
+.hero-clock .flip {
+    --flip-w: 1.875rem;
+    --flip-h: 2.5rem;
+    font-size: 1.5rem;
+}
+
+.hero-clock .flip-colon {
+    height: 2.5rem;
+}

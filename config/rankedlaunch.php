@@ -85,6 +85,7 @@ return [
                 'Pro badge on your launch and maker profile, for good',
                 'Blue verified seal next to your name',
                 'Analytics: traffic sources, devices, countries and daily trends',
+                'Sell your app: show a price and hear from buyers, no commission',
                 'Full website audit: every fix, check again any time',
                 'Featured in “Pro picks” on blog posts',
                 'No review wait: live as soon as you pay',
@@ -101,6 +102,9 @@ return [
         'limit' => (int) env('RL_PROMO_LIMIT', 50),
         'label' => 'Launch offer',
     ],
+
+    // Tell Bing and other IndexNow search engines about new app pages (live site only).
+    'indexnow' => (bool) env('RL_INDEXNOW', env('APP_ENV') === 'production'),
 
     // paypal, polar or lemonsqueezy
     'payment_provider' => env('PAYMENT_PROVIDER', 'paypal'),
